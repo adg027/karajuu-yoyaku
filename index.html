@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D7372B">
+<meta name="format-detection" content="telephone=no">
+<title>唐じゅう クリスマスオードブル予約</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>
+/* ===== 設定（ここだけ書きかえればOK） ===== */
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyOqFv8R2XZiUzUqfKDJC9dvTLhfdNpEfY8oIk8f06nE-na5dDLzVbw6AiPNduAs2-_/exec', LIFF_ID: '', IMAGES: { S: '', M: '', L: '' } };
+
+/* お店の情報（完了画面に表示。住所や地図URLが決まったら入れてください） */
+const SHOP = { name: '唐じゅう', area: '岐阜県各務原市', address: '', mapUrl: '' };
+</script>
+<style>
+:root{
+  --red:#D7372B; --red-dark:#A82A20; --orange:#F29A2E; --cream:#FFF7EC;
+  --brown:#4A2A18; --brown-soft:#7A5B47; --green:#2F7D4F;
+  --line:#EADBC8; --gray-bg:#EEE9E3; --gray-text:#A99D92;
+  --radius:18px; --shadow:0 6px 18px rgba(74,42,24,.09);
+  --safe-b:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0; background:var(--cream); color:var(--brown);
+  font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','BIZ UDPGothic','Hiragino Sans','Noto Sans JP',sans-serif;
+  font-size:16px; line-height:1.65; font-weight:500;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* デモ表示 */
+.demo-banner{background:var(--brown);color:var(--cream);font-size:13px;text-align:center;padding:4px 8px;letter-spacing:.04em}
+
+/* ヘッダー */
+.site-header{padding:14px 0 0}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-chick{width:56px;height:56px;flex:0 0 auto}
+.brand-sub{display:block;font-size:13px;font-weight:700;color:var(--brown-soft);letter-spacing:.08em;line-height:1.2}
+.brand-name{display:block;font-size:31px;font-weight:900;color:var(--red);letter-spacing:.08em;line-height:1.15}
+.hero{
+  position:relative;overflow:hidden;margin-top:12px;padding:12px 92px 12px 16px;border-radius:var(--radius);
+  background:
+    radial-gradient(circle at 78% 22%,rgba(255,255,255,.22) 0 3px,transparent 4px),
+    radial-gradient(circle at 88% 70%,rgba(255,255,255,.18) 0 2px,transparent 3px),
+    radial-gradient(circle at 62% 80%,rgba(255,255,255,.15) 0 2px,transparent 3px),
+    var(--red);
+  color:#fff;box-shadow:var(--shadow)
+}
+.hero-title{margin:0;font-size:20px;font-weight:900;letter-spacing:.04em;line-height:1.35}
+.hero-tag{display:inline-block;margin-top:6px;background:#fff;color:var(--red);border-radius:999px;padding:1px 12px;font-size:14px;font-weight:700}
+.hero-holly{position:absolute;right:10px;top:50%;width:76px;height:76px;transform:translateY(-50%)}
+
+/* ステップ表示 */
+.progress{list-style:none;margin:16px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.progress li{position:relative;text-align:center;font-size:12px;font-weight:700;color:var(--brown-soft);line-height:1.3}
+.progress li::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.progress li:first-child::before{display:none}
+.progress .dot{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:15px;font-weight:900;color:var(--brown-soft)}
+.progress .dot svg{width:16px;height:16px}
+.progress li.is-done::before,.progress li.is-current::before{background:var(--orange)}
+.progress li.is-done .dot{background:var(--orange);border-color:var(--orange);color:#fff}
+.progress li.is-current .dot{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 4px rgba(215,55,43,.18)}
+.progress li.is-current{color:var(--red)}
+
+/* 本文 */
+main{padding-bottom:calc(120px + var(--safe-b))}
+.step-head{display:flex;align-items:center;gap:4px;margin:14px 0 4px;min-height:44px}
+.step-title{margin:0;font-size:22px;font-weight:900;line-height:1.35;outline:none}
+.lead{margin:2px 0 14px;font-size:15px;color:var(--brown-soft)}
+.back-btn{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 2px;margin:8px 0 0 -4px;background:none;border:0;border-radius:12px;font-size:16px;font-weight:700;color:var(--brown)}
+.back-btn svg{width:20px;height:20px}
+.back-btn:disabled{opacity:.4}
+
+.banner-closed{background:#fff;border:2px solid var(--red);color:var(--red-dark);border-radius:16px;padding:14px 16px;margin:0 0 14px;font-weight:700}
+.deadline{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--brown-soft);margin:-6px 0 14px}
+.deadline svg{width:18px;height:18px;flex:0 0 auto}
+
+/* メニューカード */
+.card{position:relative;background:#fff;border-radius:20px;box-shadow:var(--shadow);overflow:hidden;margin:0 0 16px;border:2px solid var(--orange);transition:border-color .15s}
+.card--rec{border-color:var(--orange)}
+.card.is-selected{border-color:var(--red)}
+.ribbon{position:absolute;top:14px;left:0;z-index:2;display:flex;align-items:center;gap:4px;background:var(--red);color:#fff;font-weight:900;font-size:15px;padding:4px 16px 4px 12px;border-radius:0 999px 999px 0;box-shadow:0 3px 8px rgba(74,42,24,.25)}
+.ribbon svg{width:16px;height:16px}
+.card-photo{aspect-ratio:8/5;background:var(--cream)}
+.card-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.card-body{padding:14px 16px 16px}
+.card-name{margin:0;font-size:19px;font-weight:900;line-height:1.4}
+.card-price{margin:2px 0 0;color:var(--red);font-size:27px;font-weight:900;line-height:1.3}
+.card-price small{font-size:13px;color:var(--brown-soft);font-weight:700;margin-left:4px}
+.contents{list-style:none;margin:8px 0 12px;padding:0}
+.contents li{position:relative;padding-left:18px;font-size:15px;line-height:1.6;margin:2px 0}
+.contents li::before{content:"";position:absolute;left:3px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.stepper-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:12px}
+.stepper-label{font-weight:700}
+.card-sub{display:block;font-size:14px;color:var(--red);font-weight:700;min-height:1.4em;line-height:1.4}
+.stepper{display:flex;align-items:center;gap:4px}
+.step-btn{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;border:2px solid var(--red);background:#fff;color:var(--red);padding:0}
+.step-btn svg{width:20px;height:20px}
+.step-btn--plus{background:var(--red);color:#fff}
+.step-btn:disabled{border-color:var(--line);background:var(--gray-bg);color:var(--gray-text);cursor:default}
+.qty{min-width:44px;text-align:center;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+
+/* 合計バー */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px rgba(74,42,24,.14);padding:12px 16px calc(12px + var(--safe-b))}
+.bar-inner{max-width:448px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-sum{flex:1;min-width:0;line-height:1.25}
+.bar-count{display:block;font-size:13px;font-weight:700;color:var(--brown-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-total{display:block;font-size:25px;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:0 18px;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:17px;font-weight:700;box-shadow:0 4px 0 var(--red-dark);white-space:nowrap;transition:transform .05s}
+.btn-primary:active{transform:translateY(2px);box-shadow:0 2px 0 var(--red-dark)}
+.btn-primary:disabled{background:#D9CFC4;box-shadow:none;cursor:default;transform:none}
+.btn-primary svg{width:18px;height:18px}
+.btn-primary .spinner{display:none}
+.btn-primary.is-loading .spinner{display:inline-block}
+.btn-primary.is-loading .btn-arrow{display:none}
+.btn-block{width:100%}
+.btn-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:2px solid var(--red);border-radius:14px;background:#fff;color:var(--red);font-size:16px;font-weight:700}
+.spinner{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;animation:spin .8s linear infinite}
+.spinner--red{width:28px;height:28px;border-color:rgba(215,55,43,.2);border-top-color:var(--red)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.loading{display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 0;color:var(--brown-soft);font-size:15px}
+.errbox{background:#fff;border:2px solid #EDB9B3;border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.errbox p{margin:0 0 10px;font-weight:700}
+.errbox .errnote{font-size:14px;font-weight:500;color:var(--brown-soft)}
+.notice{background:#FDECEA;border:2px solid #F0B4AD;color:#8E1F17;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-weight:700}
+
+/* 日時 */
+.note{display:flex;gap:10px;background:#fff;border:2px dashed #F3C68F;border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.note svg{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
+.note p{margin:0}
+.order-mini{font-size:14px;color:var(--brown-soft);margin:4px 0 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:66px;padding:6px 4px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--brown);line-height:1.3}
+.tab-date{font-size:17px;font-weight:900}
+.tab-count{font-size:13px;font-weight:700;color:var(--green)}
+.tab-count.is-zero{color:var(--gray-text)}
+.tab[aria-selected="true"]{background:var(--brown);border-color:var(--brown);color:#fff}
+.tab[aria-selected="true"] .tab-count{color:#FFD49A}
+.slot-group{margin:0 0 18px}
+.slot-group h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:17px;font-weight:900}
+.slot-group h3::before{content:"";align-self:center;width:5px;height:18px;border-radius:3px;background:var(--orange)}
+.slot-group h3 span{font-size:13px;font-weight:700;color:var(--brown-soft)}
+.slot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brown);padding:0}
+.slot[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 0 var(--red-dark)}
+.slot:disabled{background:var(--gray-bg);border-color:var(--gray-bg);color:var(--gray-text);text-decoration:line-through;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--brown-soft);margin:-4px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:5px;border:2px solid var(--line);background:#fff}
+.legend i.l-sel{background:var(--red);border-color:var(--red)}
+.legend i.l-full{background:var(--gray-bg);border-color:var(--gray-bg)}
+.empty{background:#fff;border-radius:16px;padding:16px;text-align:center;color:var(--brown-soft);margin:0 0 14px}
+.sel-summary{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);font-weight:700}
+.sel-summary svg{width:22px;height:22px;flex:0 0 auto}
+.sel-summary strong{color:var(--red);font-size:18px}
+
+/* フォーム */
+.form-card{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:18px 16px 4px}
+.field{margin:0 0 18px}
+.field label{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 6px}
+.req{display:inline-block;background:var(--red);color:#fff;font-size:12px;border-radius:999px;padding:0 8px;line-height:1.7}
+.field input{display:block;width:100%;min-height:54px;padding:0 14px;border:2px solid #E3D3C0;border-radius:14px;background:#fff;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
+.field input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(242,154,46,.22)}
+.field input[aria-invalid="true"]{border-color:var(--red);background:#FFF8F7}
+.hint{margin:6px 0 0;font-size:14px;color:var(--brown-soft);line-height:1.5}
+.field-error{display:flex;gap:4px;margin:6px 0 0;font-size:15px;font-weight:700;color:var(--red);line-height:1.5}
+.field-error svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px}
+.linked{display:flex;align-items:center;gap:10px;background:#EAF5EE;border:2px solid #B9DCC6;color:var(--green);border-radius:14px;padding:12px 14px;font-weight:700;margin:0 0 18px}
+.linked svg{width:26px;height:26px;flex:0 0 auto}
+
+/* 確認・完了 */
+.sheet{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:6px 16px;margin:0 0 14px}
+.sheet h3{margin:12px 0 4px;font-size:14px;font-weight:700;color:var(--brown-soft)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .k{font-weight:700}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;word-break:break-all}
+.row--total .k{font-size:17px}
+.row--total .v{font-size:24px;font-weight:900;color:var(--red)}
+.pickup{background:#FFE9CF;border-radius:14px;padding:12px 14px;margin:12px 0}
+.pickup .p-label{display:block;font-size:14px;font-weight:700;color:var(--brown-soft)}
+.pickup .p-value{display:block;font-size:21px;font-weight:900;line-height:1.4}
+.info-list{list-style:none;margin:0 0 16px;padding:0}
+.info-list li{display:flex;gap:8px;margin:0 0 8px;font-size:15px;line-height:1.55}
+.info-list svg{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+.done-head{text-align:center;margin:18px 0 14px}
+.done-head svg{width:72px;height:72px}
+.done-head h2{margin:6px 0 0;font-size:23px;font-weight:900;outline:none}
+.resv-no{background:#fff;border:3px dashed var(--orange);border-radius:20px;text-align:center;padding:14px 12px;margin:0 0 14px}
+.resv-no .label{display:block;font-size:14px;font-weight:700;color:var(--brown-soft)}
+.resv-no .num{display:block;font-size:42px;font-weight:900;color:var(--red);letter-spacing:.06em;line-height:1.25;font-variant-numeric:tabular-nums}
+.resv-no .hint{margin:4px 0 0}
+.shop{font-size:15px}
+.shop a{color:var(--red);font-weight:700}
+.site-footer{text-align:center;font-size:13px;color:var(--brown-soft);padding:20px 0 8px}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div id="demoBanner" class="demo-banner" hidden>デモ表示中（予約は保存されません）</div>
+
+<div class="wrap">
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-chick" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M22 18 C20 9 28 7 30 12 C31 5 40 6 39 12 C43 8 49 12 45 18 Z" fill="#D7372B"/>
+        <circle cx="32" cy="37" r="22" fill="#fff" stroke="#4A2A18" stroke-width="2.5"/>
+        <path d="M13 40 C8 38 7 46 14 47" fill="#fff" stroke="#4A2A18" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="25" cy="34" r="2.7" fill="#4A2A18"/>
+        <circle cx="39" cy="34" r="2.7" fill="#4A2A18"/>
+        <path d="M28.5 39.5 L35.5 39.5 L32 45 Z" fill="#F29A2E" stroke="#C4701A" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="20" cy="41" r="3.2" fill="#F29A2E" opacity=".45"/>
+        <circle cx="44" cy="41" r="3.2" fill="#F29A2E" opacity=".45"/>
+        <path d="M46 54 c3-1 6 1 6 4 c-3 1-6-1-6-4z M46 54 c-1-3 1-6 4-6 c1 3-1 6-4 6z" fill="#2F7D4F"/>
+        <circle cx="45" cy="53" r="2.4" fill="#D7372B"/>
+      </svg>
+      <div>
+        <span class="brand-sub">小さなから揚げ屋</span>
+        <span class="brand-name">唐じゅう</span>
+      </div>
+    </div>
+    <div class="hero">
+      <p class="hero-title">クリスマスオードブル<br>ご予約</p>
+      <span class="hero-tag">12/25・26 限定</span>
+      <svg class="hero-holly" viewBox="0 0 80 80" aria-hidden="true">
+        <path d="M40 40 C30 22 12 26 8 30 C14 32 14 38 10 42 C16 42 20 46 18 52 C26 46 36 48 40 40 Z" fill="#2F7D4F" stroke="#fff" stroke-width="2"/>
+        <path d="M40 40 C50 22 68 26 72 30 C66 32 66 38 70 42 C64 42 60 46 62 52 C54 46 44 48 40 40 Z" fill="#2F7D4F" stroke="#fff" stroke-width="2"/>
+        <circle cx="34" cy="44" r="7" fill="#fff"/><circle cx="34" cy="44" r="5.5" fill="#F29A2E"/>
+        <circle cx="46" cy="44" r="7" fill="#fff"/><circle cx="46" cy="44" r="5.5" fill="#F29A2E"/>
+        <circle cx="40" cy="52" r="7" fill="#fff"/><circle cx="40" cy="52" r="5.5" fill="#F29A2E"/>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="ご予約の進み具合">
+    <ol class="progress" id="progress">
+      <li data-step="1"><span class="dot">1</span>メニュー</li>
+      <li data-step="2"><span class="dot">2</span>日時</li>
+      <li data-step="3"><span class="dot">3</span>お客様情報</li>
+      <li data-step="4"><span class="dot">4</span>確認</li>
+    </ol>
+  </nav>
+
+  <main id="app">
+    <!-- 1. メニュー -->
+    <section id="step1" data-step="1" hidden>
+      <div class="step-head"><h2 class="step-title" tabindex="-1">オードブルを選んでください</h2></div>
+      <p class="lead">ご注文の数が多いほど調理に時間がかかるため、お選びいただける受け取り時間枠が少なくなります。</p>
+      <div id="closedBanner" class="banner-closed" role="status" hidden></div>
+      <p id="deadline" class="deadline" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#F29A2E" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="#4A2A18" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span id="deadlineText"></span>
+      </p>
+      <div id="menuError"></div>
+      <div id="menuList"><div class="loading"><span class="spinner spinner--red"></span>メニューを読み込んでいます…</div></div>
+    </section>
+
+    <!-- 2. 日時 -->
+    <section id="step2" data-step="2" hidden>
+      <button type="button" class="back-btn" data-back="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>メニューに戻る</button>
+      <div class="step-head"><h2 class="step-title" tabindex="-1">受け取り日時を選んでください</h2></div>
+      <div id="slotNotice" class="notice" role="alert" hidden></div>
+      <div class="note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#F29A2E" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="#4A2A18" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div>
+          <p id="durationNote">ご注文の内容によって、必要な時間が変わります。</p>
+          <p>選んだ数によって空いている時間が変わります。</p>
+          <p class="order-mini" id="orderMini"></p>
+        </div>
+      </div>
+      <div id="availArea"></div>
+    </section>
+
+    <!-- 3. お客様情報 -->
+    <section id="step3" data-step="3" hidden>
+      <button type="button" class="back-btn" data-back="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>日時の選択に戻る</button>
+      <div class="step-head"><h2 class="step-title" tabindex="-1">お客様情報を入力してください</h2></div>
+      <p class="lead">受け取りのときの確認と、ご連絡に使います。</p>
+      <form id="infoForm" class="form-card" novalidate>
+        <div class="field">
+          <label for="inName">お名前 <span class="req">必須</span></label>
+          <input id="inName" name="name" type="text" autocomplete="name" maxlength="30" enterkeyhint="next" aria-describedby="hintName errName">
+          <p class="hint" id="hintName">例：唐 じゅう子</p>
+          <p class="field-error" id="errName" hidden></p>
+        </div>
+        <div class="field">
+          <label for="inPhone">電話番号 <span class="req">必須</span></label>
+          <input id="inPhone" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" enterkeyhint="next" aria-describedby="hintPhone errPhone">
+          <p class="hint" id="hintPhone">例：090-1234-5678（ハイフンはあってもなくても大丈夫です）</p>
+          <p class="field-error" id="errPhone" hidden></p>
+        </div>
+        <div id="lineLinked" class="linked" role="status" hidden>
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3C7 3 2.5 6.8 2.5 11.5c0 4.2 3.6 7.6 8.4 8.3l-.6 3.4 4.3-3.3c5.2-.4 8.9-4 8.9-8.4C23.5 6.8 19 3 13 3z" fill="#2F7D4F"/><path d="M8.5 11.8l2.8 2.6 5.8-5.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="lineLinkedText"></span>
+        </div>
+        <div class="field" id="lineField">
+          <label for="inLine">LINEのお名前 <span class="req">必須</span></label>
+          <input id="inLine" name="lineName" type="text" autocomplete="off" maxlength="50" enterkeyhint="done" aria-describedby="hintLine errLine">
+          <p class="hint" id="hintLine">公式LINEでご連絡するときの確認に使います。LINEで表示されているお名前を入力してください。</p>
+          <p class="field-error" id="errLine" hidden></p>
+        </div>
+        <button type="submit" class="sr-only" tabindex="-1">確認画面へ</button>
+      </form>
+    </section>
+
+    <!-- 4. 確認 -->
+    <section id="step4" data-step="4" hidden>
+      <button type="button" class="back-btn" data-back="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>お客様情報に戻る</button>
+      <div class="step-head"><h2 class="step-title" tabindex="-1">ご予約内容の確認</h2></div>
+      <p class="lead">内容をご確認のうえ、下の「この内容で予約する」を押してください。</p>
+      <div id="confirmError"></div>
+      <div id="confirmBody"></div>
+    </section>
+
+    <!-- 5. 完了 -->
+    <section id="step5" data-step="5" hidden>
+      <div class="done-head">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32" fill="#D7372B"/><path d="M22 37l10 10 18-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 class="step-title" tabindex="-1">ご予約ありがとうございます</h2>
+      </div>
+      <div id="doneBody"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">小さなから揚げ屋 唐じゅう（岐阜県各務原市）テイクアウト専門</footer>
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-inner">
+    <div class="bar-sum" aria-live="polite">
+      <span class="bar-count" id="barCount">数をお選びください</span>
+      <span class="bar-total" id="barTotal">¥0</span>
+    </div>
+    <button type="button" class="btn-primary" id="barBtn" disabled>
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="barLabel">受け取り日時を選ぶ</span>
+      <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 共通 ================= */
+  var hasGas = function () { return !!(window.google && window.google.script && window.google.script.run); };
+  var DEMO = !hasGas() && !CONFIG.API_URL;
+  var DEMO_FLAG = '';
+  try { DEMO_FLAG = new URLSearchParams(location.search).get('demo') || ''; } catch (e) { DEMO_FLAG = ''; }
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = String(text);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function yen(n) { return '¥' + Number(n || 0).toLocaleString('ja-JP'); }
+  function toMin(s) { var p = String(s).split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+  function toHHMM(m) { var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
+  function charLen(s) { return Array.from(s).length; }
+  function shortName(p) { return String(p.name).split('（')[0]; }
+
+  // 固定のSVG（ユーザー入力は含まない）
+  var ICON = {
+    minus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFD49A"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#D7372B"/><path d="M12 6.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.6" fill="#fff"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="#D7372B" stroke-width="2.2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#D7372B" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2.5 6.4 2.5 10.6c0 3.8 3.2 6.9 7.6 7.5l-.5 3 3.9-3c4.7-.4 8-3.6 8-7.5C21.5 6.4 17.5 3 12 3z" fill="#2F7D4F"/></svg>',
+    yen: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F29A2E"/><path d="M8 7l4 5 4-5M12 12v6M8.5 13h7M8.5 16h7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22z" fill="#D7372B"/><circle cx="12" cy="9.5" r="2.6" fill="#fff"/></svg>',
+    memo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="#4A2A18" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#4A2A18" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+
+  /* ================= 仮画像（写真が無いとき） ================= */
+  function legSvg(x, y, rot) {
+    return '<g transform="translate(' + x + ',' + y + ') rotate(' + rot + ')">' +
+      '<rect x="-112" y="-9" width="78" height="18" rx="9" fill="#fff" stroke="#4A2A18" stroke-width="3"/>' +
+      '<circle cx="-112" cy="-11" r="12" fill="#fff" stroke="#4A2A18" stroke-width="3"/>' +
+      '<circle cx="-112" cy="11" r="12" fill="#fff" stroke="#4A2A18" stroke-width="3"/>' +
+      '<rect x="-112" y="-7" width="40" height="14" fill="#fff"/>' +
+      '<path d="M-44,-20 C-20,-46 30,-48 52,-22 C70,0 58,34 26,42 C-4,50 -30,36 -44,18 C-52,8 -52,-10 -44,-20Z" fill="#F29A2E" stroke="#D7372B" stroke-width="5"/>' +
+      '<circle cx="-6" cy="-14" r="5" fill="#E07B1F"/><circle cx="20" cy="10" r="6" fill="#E07B1F"/>' +
+      '<circle cx="-18" cy="16" r="4" fill="#E07B1F"/><circle cx="36" cy="-12" r="4" fill="#E07B1F"/>' +
+      '<path d="M-26,-22 C-10,-36 16,-38 32,-28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>' +
+      '</g>';
+  }
+  function placeholder(code) {
+    var legs = { S: [[230, 140, -18]], M: [[186, 116, -14], [244, 176, -22]], L: [[170, 104, -10], [240, 146, -18], [200, 198, -26]] }[code] || [[230, 140, -18]];
+    var g = legs.map(function (l) { return legSvg(l[0], l[1], l[2]); }).join('');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250">' +
+      '<rect width="400" height="250" fill="#FFF7EC"/>' +
+      '<circle cx="70" cy="215" r="90" fill="#F29A2E" opacity=".12"/><circle cx="360" cy="30" r="70" fill="#F29A2E" opacity=".10"/>' +
+      '<ellipse cx="225" cy="218" rx="150" ry="18" fill="#4A2A18" opacity=".07"/>' + g +
+      '<g transform="translate(300,-10)">' +
+      '<path d="M40 52 C34 38 20 40 16 44 C22 46 21 52 17 56 C24 56 26 60 25 66 C31 60 38 60 40 52Z" fill="#2F7D4F"/>' +
+      '<path d="M40 52 C46 38 60 40 64 44 C58 46 59 52 63 56 C56 56 54 60 55 66 C49 60 42 60 40 52Z" fill="#2F7D4F"/>' +
+      '<circle cx="36" cy="56" r="6" fill="#D7372B"/><circle cx="45" cy="57" r="6" fill="#D7372B"/></g>' +
+      '<circle cx="344" cy="190" r="40" fill="#D7372B"/><circle cx="344" cy="190" r="34" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>' +
+      '<text x="344" y="173" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#FFF7EC" letter-spacing="2">SIZE</text>' +
+      '<text x="344" y="213" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-size="40" font-weight="900" fill="#fff">' + (code === 'S' || code === 'M' || code === 'L' ? code : '') + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  /* ================= デモ用モック（SPECのAPIと同じ形で返す） ================= */
+  var Demo = (function () {
+    var WINDOWS = [[640, 790], [940, 1090]], SLOT_STEP = 10;
+    var PRODUCTS = [
+      { code: 'S', name: 'オードブルS（1〜2人分）', price: 2580, durationMin: 10, recommended: false,
+        contents: ['骨付きチキンレッグ 2本', '唐揚げ 4個（醤油2・塩2）', 'ポテト 1', 'カリカリ棒 1'] },
+      { code: 'M', name: 'オードブルM（4人分）', price: 3980, durationMin: 20, recommended: true,
+        contents: ['骨付きチキンレッグ 4本', '唐揚げ 8個（醤油3・塩3・旨唐2）', 'ナゲット 4個', 'ポテト 1'] },
+      { code: 'L', name: 'オードブルL（6人以上）', price: 5480, durationMin: 30, recommended: false,
+        contents: ['骨付きチキンレッグ 6本', '唐揚げ 10個（醤油4・塩3・旨唐3）', 'ポテト 1'] }
+    ];
+    var DATES = [{ date: '2026-12-25', label: '12月25日（金）' }, { date: '2026-12-26', label: '12月26日（土）' }];
+    var busy = { '2026-12-25': [[730, 750], [960, 990]], '2026-12-26': [] };
+    var seq = 0;
+    var takenOnce = DEMO_FLAG === 'taken';
+    var errorOnce = DEMO_FLAG === 'error';
+
+    function durationFor(s, m, l) { return 10 * s + 20 * m + 30 * l; }
+    function isFree(pick, dur, b) {
+      var start = pick + SLOT_STEP - dur;
+      if (!(dur > 0)) return false;
+      var inWin = WINDOWS.some(function (w) { return start >= w[0] && start + dur <= w[1]; });
+      if (!inWin) return false;
+      return !b.some(function (x) { return start < x[1] && x[0] < start + dur; });
+    }
+    function computeSlots(dur, b) {
+      var out = [];
+      WINDOWS.forEach(function (w) {
+        for (var t = w[0]; t < w[1]; t += SLOT_STEP) out.push({ time: toHHMM(t), available: isFree(t, dur, b) });
+      });
+      return out;
+    }
+    function ng(error, message) { return { ok: false, error: error, message: message }; }
+    function qtyOk(n) { return Number.isInteger(n) && n >= 0 && n <= 5; }
+
+    function handle(req) {
+      var open = DEMO_FLAG !== 'closed';
+      if (req.action === 'getConfig') {
+        return { ok: true, data: { products: PRODUCTS, dates: DATES, open: open, deadlineLabel: '12月17日（木）23:59',
+          closedMessage: open ? '' : 'クリスマスオードブルのご予約受付は終了しました。たくさんのご予約、ありがとうございました。' } };
+      }
+      if (req.action === 'getAvailability') {
+        var d = durationFor(req.s | 0, req.m | 0, req.l | 0);
+        return { ok: true, data: { durationMin: d, days: DATES.map(function (x) {
+          var slots = computeSlots(d, busy[x.date]);
+          return { date: x.date, label: x.label, slots: slots, availableCount: slots.filter(function (s) { return s.available; }).length };
+        }) } };
+      }
+      if (req.action === 'reserve') {
+        if (!open) return ng('CLOSED', 'ご予約の受付は終了しました。');
+        var s = req.s, m = req.m, l = req.l;
+        if (![s, m, l].every(qtyOk) || s + m + l < 1) return ng('INVALID', '個数をご確認ください。');
+        var day = DATES.filter(function (x) { return x.date === req.date; })[0];
+        if (!day) return ng('INVALID', '日付をご確認ください。');
+        var dur = durationFor(s, m, l), t = toMin(req.time);
+        if (takenOnce) { takenOnce = false; busy[req.date].push([t + SLOT_STEP - dur, t + SLOT_STEP]); }
+        if (!isFree(t, dur, busy[req.date])) return ng('SLOT_TAKEN', 'その時間はほかのご予約で埋まってしまいました。');
+        busy[req.date].push([t + SLOT_STEP - dur, t + SLOT_STEP]);
+        seq += 1;
+        var qty = { S: s, M: m, L: l };
+        var items = PRODUCTS.filter(function (p) { return qty[p.code] > 0; }).map(function (p) {
+          return { code: p.code, name: p.name, qty: qty[p.code], subtotal: p.price * qty[p.code] };
+        });
+        return { ok: true, data: { reservationId: 'XM-' + ('000' + seq).slice(-4), date: req.date, dateLabel: day.label,
+          time: req.time, cookStart: toHHMM(t + SLOT_STEP - dur), items: items,
+          total: items.reduce(function (a, b) { return a + b.subtotal; }, 0), durationMin: dur } };
+      }
+      return ng('INVALID', '不明な操作です。');
+    }
+    return {
+      api: function (json) {
+        return new Promise(function (resolve, reject) {
+          setTimeout(function () {
+            var req = JSON.parse(json);
+            if (errorOnce && req.action === 'getAvailability') { errorOnce = false; reject(new Error('demo network error')); return; }
+            resolve(JSON.stringify(handle(req)));
+          }, 450);
+        });
+      }
+    };
+  })();
+
+  /* ================= 通信 ================= */
+  function callApi(req) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      function fail(msg) { if (done) return; done = true; var e = new Error(msg || 'NETWORK'); e.network = true; reject(e); }
+      function handle(raw) {
+        if (done) return;
+        var res = raw;
+        try { if (typeof raw === 'string') res = JSON.parse(raw); } catch (e) { fail('PARSE'); return; }
+        if (!res || typeof res !== 'object') { fail('EMPTY'); return; }
+        done = true; resolve(res);
+      }
+      if (hasGas()) {
+        window.google.script.run
+          .withSuccessHandler(handle)
+          .withFailureHandler(function (err) { fail(err && err.message); })
+          .api(JSON.stringify(req));
+        return;
+      }
+      if (!CONFIG.API_URL) {
+        Demo.api(JSON.stringify(req)).then(handle, function (e) { fail(e && e.message); });
+        return;
+      }
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); fail('TIMEOUT'); }, 30000);
+      fetch(CONFIG.API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(req),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }).then(function (t) { clearTimeout(timer); handle(t); })
+        .catch(function (e) { clearTimeout(timer); fail(e && e.message); });
+    });
+  }
+
+  /* ================= 状態 ================= */
+  var state = {
+    step: 1,
+    config: null,
+    qty: { S: 0, M: 0, L: 0 },
+    avail: null,
+    viewDate: null,
+    sel: null,              // {date, label, time}
+    name: '', phone: '', lineName: '',
+    lineUserId: '', lineDisplayName: '', liffInClient: false,
+    busy: false,
+    result: null
+  };
+  var ui = {};               // 商品ごとのDOM参照
+  var availSeq = 0;
+
+  function isClosed() { return !!(state.config && !state.config.open); }
+  function totals() {
+    var c = 0, p = 0, d = 0;
+    if (state.config) state.config.products.forEach(function (pr) {
+      var q = state.qty[pr.code] || 0;
+      c += q; p += q * pr.price; d += q * pr.durationMin;
+    });
+    return { count: c, price: p, duration: d };
+  }
+  function orderText() {
+    if (!state.config) return '';
+    return state.config.products.filter(function (p) { return state.qty[p.code] > 0; })
+      .map(function (p) { return shortName(p) + ' × ' + state.qty[p.code]; }).join('、');
+  }
+
+  /* ================= 画面遷移 ================= */
+  function goStep(n) {
+    state.step = n;
+    document.querySelectorAll('main > section').forEach(function (s) { s.hidden = Number(s.getAttribute('data-step')) !== n; });
+    document.querySelectorAll('#progress li').forEach(function (li) {
+      var k = Number(li.getAttribute('data-step'));
+      var dot = li.querySelector('.dot');
+      li.classList.toggle('is-done', k < n);
+      li.classList.toggle('is-current', k === n);
+      if (k === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      if (k < n) dot.innerHTML = ICON.check; else dot.textContent = String(k);
+    });
+    if (n === 2) enterDateStep();
+    if (n === 3) fillInfoForm();
+    if (n === 4) renderConfirm();
+    updateBar();
+    window.scrollTo(0, 0);
+    var h = document.querySelector('#step' + n + ' .step-title');
+    if (h) { try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
+  }
+
+  function setBusy(b) {
+    state.busy = b;
+    document.querySelectorAll('.back-btn').forEach(function (x) { x.disabled = b; });
+    updateBar();
+  }
+
+  function updateBar() {
+    var t = totals();
+    var codes = state.config ? state.config.products.filter(function (p) { return state.qty[p.code] > 0; })
+      .map(function (p) { return p.code + state.qty[p.code]; }).join('・') : '';
+    $('barCount').textContent = t.count ? ('合計 ' + t.count + '個' + (codes ? '（' + codes + '）' : '')) : '数をお選びください';
+    $('barTotal').textContent = yen(t.price);
+    var label = '', disabled = false;
+    switch (state.step) {
+      case 1:
+        label = isClosed() ? '受付は終了しました' : '受け取り日時を選ぶ';
+        disabled = !state.config || isClosed() || t.count < 1;
+        break;
+      case 2: label = 'お客様情報の入力へ'; disabled = !state.sel; break;
+      case 3: label = '確認画面へ'; break;
+      case 4: label = state.busy ? '送信しています…' : 'この内容で予約する'; break;
+    }
+    if (state.busy) disabled = true;
+    $('barLabel').textContent = label;
+    var btn = $('barBtn');
+    btn.disabled = disabled;
+    btn.classList.toggle('is-loading', state.busy);
+    btn.setAttribute('aria-busy', state.busy ? 'true' : 'false');
+    $('bar').hidden = state.step === 5;
+  }
+
+  function errorBox(container, message, retryLabel, onRetry, note) {
+    clear(container);
+    var box = el('div', 'errbox');
+    box.setAttribute('role', 'alert');
+    box.appendChild(el('p', null, message));
+    if (note) box.appendChild(el('p', 'errnote', note));
+    if (onRetry) {
+      var b = el('button', 'btn-secondary', retryLabel || 'もう一度ためす');
+      b.type = 'button';
+      b.addEventListener('click', onRetry);
+      box.appendChild(b);
+    }
+    container.appendChild(box);
+  }
+  var NET_MSG = '通信がうまくいきませんでした。電波の良いところで、もう一度お試しください。';
+
+  /* ================= 1. メニュー ================= */
+  function loadConfig() {
+    clear($('menuError'));
+    $('menuList').innerHTML = '<div class="loading"><span class="spinner spinner--red"></span>メニューを読み込んでいます…</div>';
+    callApi({ action: 'getConfig' }).then(function (res) {
+      if (!res.ok || !res.data || !Array.isArray(res.data.products)) {
+        clear($('menuList'));
+        errorBox($('menuError'), (res && res.message) || 'メニューを読み込めませんでした。', 'もう一度読み込む', loadConfig);
+        return;
+      }
+      state.config = res.data;
+      renderMenu();
+      renderClosed();
+      updateBar();
+    }).catch(function () {
+      clear($('menuList'));
+      errorBox($('menuError'), NET_MSG, 'もう一度読み込む', loadConfig);
+    });
+  }
+
+  function renderClosed() {
+    var c = state.config;
+    var banner = $('closedBanner');
+    if (isClosed()) {
+      banner.textContent = c.closedMessage || 'ただいまご予約を受け付けておりません。';
+      banner.hidden = false;
+    } else banner.hidden = true;
+    if (c.deadlineLabel && !isClosed()) {
+      $('deadlineText').textContent = 'ご予約の締切：' + c.deadlineLabel;
+      $('deadline').hidden = false;
+    } else $('deadline').hidden = true;
+  }
+
+  function renderMenu() {
+    var wrap = $('menuList');
+    clear(wrap);
+    ui = {};
+    state.config.products.forEach(function (p) {
+      if (!(p.code in state.qty)) state.qty[p.code] = 0;
+      var card = el('article', 'card' + (p.recommended ? ' card--rec' : ''));
+      if (p.recommended) {
+        var rib = el('div', 'ribbon');
+        rib.innerHTML = ICON.star;
+        rib.appendChild(document.createTextNode('おすすめ'));
+        card.appendChild(rib);
+      }
+      var photo = el('div', 'card-photo');
+      var img = document.createElement('img');
+      img.width = 400; img.height = 250; img.decoding = 'async';
+      var url = CONFIG.IMAGES && CONFIG.IMAGES[p.code];
+      if (url) {
+        img.alt = p.name + 'の写真';
+        img.addEventListener('error', function () { img.src = placeholder(p.code); img.alt = p.name + 'のイメージ'; }, { once: true });
+        img.src = url;
+      } else {
+        img.alt = p.name + 'のイメージ（写真は準備中です）';
+        img.src = placeholder(p.code);
+      }
+      photo.appendChild(img);
+      card.appendChild(photo);
+
+      var body = el('div', 'card-body');
+      body.appendChild(el('h3', 'card-name', p.name));
+      var price = el('p', 'card-price', yen(p.price));
+      price.appendChild(el('small', null, '税込'));
+      body.appendChild(price);
+      var ul = el('ul', 'contents');
+      (p.contents || []).forEach(function (c) { ul.appendChild(el('li', null, c)); });
+      body.appendChild(ul);
+
+      var row = el('div', 'stepper-row');
+      var left = el('div');
+      left.appendChild(el('span', 'stepper-label', '個数'));
+      var sub = el('span', 'card-sub');
+      left.appendChild(sub);
+      row.appendChild(left);
+      var stp = el('div', 'stepper');
+      stp.setAttribute('role', 'group');
+      stp.setAttribute('aria-label', shortName(p) + 'の個数');
+      var minus = el('button', 'step-btn');
+      minus.type = 'button'; minus.innerHTML = ICON.minus;
+      minus.setAttribute('aria-label', shortName(p) + 'を1つ減らす');
+      var q = el('output', 'qty', state.qty[p.code]);
+      q.setAttribute('aria-live', 'polite');
+      var plus = el('button', 'step-btn step-btn--plus');
+      plus.type = 'button'; plus.innerHTML = ICON.plus;
+      plus.setAttribute('aria-label', shortName(p) + 'を1つ増やす');
+      minus.addEventListener('click', function () { changeQty(p.code, -1); });
+      plus.addEventListener('click', function () { changeQty(p.code, 1); });
+      stp.appendChild(minus); stp.appendChild(q); stp.appendChild(plus);
+      row.appendChild(stp);
+      body.appendChild(row);
+      card.appendChild(body);
+      wrap.appendChild(card);
+      ui[p.code] = { card: card, minus: minus, plus: plus, qty: q, sub: sub, price: p.price };
+      refreshCard(p.code);
+    });
+  }
+
+  function refreshCard(code) {
+    var u = ui[code]; if (!u) return;
+    var n = state.qty[code];
+    u.qty.textContent = String(n);
+    u.minus.disabled = n <= 0;
+    u.plus.disabled = n >= maxQty();
+    u.card.classList.toggle('is-selected', n > 0);
+    u.sub.textContent = n > 0 ? ('小計 ' + yen(n * u.price)) : '';
+  }
+
+  function maxQty() { return (state.config && state.config.maxQty) || 5; }
+
+  function changeQty(code, d) {
+    var n = Math.max(0, Math.min(maxQty(), (state.qty[code] || 0) + d));
+    if (n === state.qty[code]) return;
+    state.qty[code] = n;
+    refreshCard(code);
+    updateBar();
+  }
+
+  /* ================= 2. 日時 ================= */
+  function enterDateStep() {
+    var c = state.config;
+    var parts = c.products.map(function (p) { return p.code + ':' + p.durationMin + '分'; }).join('・');
+    $('durationNote').textContent = 'ご注文の内容によって、必要な時間が変わります（' + parts + '）。';
+    $('orderMini').textContent = '今回のご注文：' + orderText();
+    loadAvailability();
+  }
+
+  function loadAvailability() {
+    var area = $('availArea');
+    area.innerHTML = '<div class="loading"><span class="spinner spinner--red"></span>空いている時間を確認しています…</div>';
+    var my = ++availSeq;
+    callApi({ action: 'getAvailability', s: state.qty.S || 0, m: state.qty.M || 0, l: state.qty.L || 0 }).then(function (res) {
+      if (my !== availSeq) return;
+      if (!res.ok || !res.data || !Array.isArray(res.data.days)) {
+        if (res.error === 'CLOSED') { handleClosed(res.message); return; }
+        errorBox(area, res.message || '空き状況を読み込めませんでした。', 'もう一度読み込む', loadAvailability);
+        return;
+      }
+      if (res.data.open === false) { handleClosed(res.message || (state.config && state.config.closedMessage) || 'ご予約の受付は終了しました。'); return; }
+      state.avail = res.data;
+      var days = res.data.days;
+      // 選んでいた時間がまだ空いているか
+      if (state.sel) {
+        var still = days.some(function (d) {
+          return d.date === state.sel.date && d.slots.some(function (s) { return s.time === state.sel.time && s.available; });
+        });
+        if (!still) {
+          state.sel = null;
+          if ($('slotNotice').hidden) showNotice('選んでいた時間は、今のご注文の数では選べなくなりました。別の時間をお選びください。');
+        }
+      }
+      if (!state.viewDate || !days.some(function (d) { return d.date === state.viewDate; })) {
+        var first = days.filter(function (d) { return d.availableCount > 0; })[0] || days[0];
+        state.viewDate = state.sel ? state.sel.date : (first && first.date);
+      }
+      renderAvail();
+      updateBar();
+    }).catch(function () {
+      if (my !== availSeq) return;
+      errorBox(area, NET_MSG, 'もう一度読み込む', loadAvailability);
+    });
+  }
+
+  function showNotice(msg) {
+    var n = $('slotNotice');
+    if (msg) { n.textContent = msg; n.hidden = false; } else { n.textContent = ''; n.hidden = true; }
+  }
+
+  function renderAvail() {
+    var area = $('availArea');
+    clear(area);
+    var days = state.avail.days;
+    var total = days.reduce(function (a, d) { return a + (d.availableCount || 0); }, 0);
+
+    var tabs = el('div', 'tabs');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', '受け取り日');
+    days.forEach(function (d) {
+      var b = el('button', 'tab');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', d.date === state.viewDate ? 'true' : 'false');
+      b.appendChild(el('span', 'tab-date', d.label));
+      b.appendChild(el('span', 'tab-count' + (d.availableCount > 0 ? '' : ' is-zero'), d.availableCount > 0 ? ('空き ' + d.availableCount + '枠') : '空きなし'));
+      b.addEventListener('click', function () { state.viewDate = d.date; renderAvail(); });
+      tabs.appendChild(b);
+    });
+    area.appendChild(tabs);
+
+    if (total === 0) {
+      area.appendChild(el('p', 'empty', '申し訳ありません。今のご注文の数では、空いている時間が見つかりませんでした。数を減らしていただくか、公式LINEでご相談ください。'));
+      return;
+    }
+
+    var day = days.filter(function (d) { return d.date === state.viewDate; })[0] || days[0];
+    var legend = el('div', 'legend');
+    [['', '空き'], ['l-sel', '選択中'], ['l-full', '埋まり']].forEach(function (x) {
+      var s = el('span'); s.appendChild(el('i', x[0])); s.appendChild(document.createTextNode(x[1])); legend.appendChild(s);
+    });
+    area.appendChild(legend);
+
+    if (!day.availableCount) {
+      area.appendChild(el('p', 'empty', 'この日は空いている時間がありません。もう一方の日をご覧ください。'));
+    }
+
+    var groups = [
+      { title: '午前', range: '10:40〜13:00', test: function (m) { return m < 14 * 60; } },
+      { title: '午後', range: '15:40〜18:00', test: function (m) { return m >= 14 * 60; } }
+    ];
+    groups.forEach(function (g) {
+      var slots = day.slots.filter(function (s) { return g.test(toMin(s.time)); });
+      if (!slots.length) return;
+      var wrap = el('div', 'slot-group');
+      var h = el('h3', null, g.title);
+      h.appendChild(el('span', null, g.range));
+      wrap.appendChild(h);
+      var grid = el('div', 'slot-grid');
+      slots.forEach(function (s) {
+        var b = el('button', 'slot', s.time);
+        b.type = 'button';
+        var selected = !!(state.sel && state.sel.date === day.date && state.sel.time === s.time);
+        b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        if (!s.available) { b.disabled = true; b.setAttribute('aria-label', s.time + ' 埋まっています'); }
+        b.addEventListener('click', function () {
+          state.sel = { date: day.date, label: day.label, time: s.time };
+          renderAvail();
+          updateBar();
+          var sum = document.getElementById('selSummary');
+          if (sum && sum.scrollIntoView) sum.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+        grid.appendChild(b);
+      });
+      wrap.appendChild(grid);
+      area.appendChild(wrap);
+    });
+
+    if (state.sel) {
+      var sum = el('div', 'sel-summary');
+      sum.id = 'selSummary';
+      sum.setAttribute('aria-live', 'polite');
+      sum.innerHTML = ICON.cal;
+      sum.appendChild(document.createTextNode('受け取り：'));
+      sum.appendChild(el('strong', null, state.sel.label + ' ' + state.sel.time));
+      area.appendChild(sum);
+    }
+  }
+
+  /* ================= 3. お客様情報 ================= */
+  function fillInfoForm() {
+    $('inName').value = state.name;
+    $('inPhone').value = state.phone;
+    if (!state.lineUserId) $('inLine').value = state.lineName;
+    renderLineField();
+  }
+
+  function renderLineField() {
+    var linked = !!state.lineUserId;
+    $('lineField').hidden = linked;
+    $('lineLinked').hidden = !linked;
+    if (linked) {
+      $('lineLinkedText').textContent = 'LINE（' + (state.lineDisplayName || 'お客様') + 'さん）と連携済み';
+      setFieldError('Line', '');
+    }
+  }
+
+  function normalizePhone(s) {
+    return String(s)
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[‐‑‒–—―−ーｰ－]/g, '-')
+      .replace(/[\s　()（）]/g, '');
+  }
+
+  function setFieldError(key, msg) {
+    var err = $('err' + key), input = $('in' + key);
+    clear(err);
+    if (msg) {
+      err.innerHTML = ICON.warn;
+      err.appendChild(el('span', null, msg));
+      err.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+    } else {
+      err.hidden = true;
+      input.removeAttribute('aria-invalid');
+    }
+    return !msg;
+  }
+
+  function submitInfo() {
+    var name = $('inName').value.replace(/^[\s　]+|[\s　]+$/g, '');
+    var phone = normalizePhone($('inPhone').value);
+    $('inPhone').value = phone;
+    var lineName = $('inLine').value.replace(/^[\s　]+|[\s　]+$/g, '');
+
+    var nameErr = !name ? 'お名前を入力してください。' : (charLen(name) > 30 ? 'お名前は30文字以内でお願いします。' : '');
+    var digits = phone.replace(/-/g, '');
+    var phoneErr = !phone ? '電話番号を入力してください。'
+      : (!/^[0-9-]+$/.test(phone) ? '電話番号は数字とハイフン（-）で入力してください。'
+      : ((digits.length < 10 || digits.length > 11) ? '電話番号は10〜11桁の数字で入力してください。' : ''));
+    var lineErr = state.lineUserId ? '' : (!lineName ? 'LINEのお名前を入力してください。' : '');
+
+    var ok1 = setFieldError('Name', nameErr), ok2 = setFieldError('Phone', phoneErr), ok3 = state.lineUserId ? true : setFieldError('Line', lineErr);
+    if (!(ok1 && ok2 && ok3)) {
+      var first = !ok1 ? 'inName' : (!ok2 ? 'inPhone' : 'inLine');
+      $(first).focus();
+      return;
+    }
+    state.name = name;
+    state.phone = phone;
+    state.lineName = state.lineUserId ? state.lineDisplayName : lineName;
+    goStep(4);
+  }
+
+  /* ================= 4. 確認 ================= */
+  function renderConfirm() {
+    clear($('confirmError'));
+    var box = $('confirmBody');
+    clear(box);
+
+    var s1 = el('div', 'sheet');
+    s1.appendChild(el('h3', null, 'ご注文の内容'));
+    state.config.products.forEach(function (p) {
+      var q = state.qty[p.code]; if (!q) return;
+      var r = el('div', 'row');
+      r.appendChild(el('span', 'k', p.name + ' × ' + q));
+      r.appendChild(el('span', 'v', yen(p.price * q)));
+      s1.appendChild(r);
+    });
+    var tr = el('div', 'row row--total');
+    tr.appendChild(el('span', 'k', '合計（税込）'));
+    tr.appendChild(el('span', 'v', yen(totals().price)));
+    s1.appendChild(tr);
+    box.appendChild(s1);
+
+    var pk = el('div', 'pickup');
+    pk.appendChild(el('span', 'p-label', '受け取り日時'));
+    pk.appendChild(el('span', 'p-value', state.sel.label + ' ' + state.sel.time));
+    box.appendChild(pk);
+
+    var s2 = el('div', 'sheet');
+    s2.appendChild(el('h3', null, 'お客様情報'));
+    [['お名前', state.name + ' 様'], ['電話番号', state.phone], ['LINE', state.lineUserId ? ('連携済み（' + state.lineDisplayName + 'さん）') : state.lineName]].forEach(function (x) {
+      var r = el('div', 'row');
+      r.appendChild(el('span', 'k', x[0]));
+      r.appendChild(el('span', 'v', x[1]));
+      s2.appendChild(r);
+    });
+    box.appendChild(s2);
+
+    box.appendChild(infoList([
+      [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
+      [ICON.chat, 'ご予約の変更・キャンセルは、公式LINEでご連絡ください。']
+    ]));
+  }
+
+  function infoList(items) {
+    var ul = el('ul', 'info-list');
+    items.forEach(function (x) {
+      var li = el('li');
+      li.innerHTML = x[0];
+      if (typeof x[1] === 'string') li.appendChild(el('span', null, x[1])); else li.appendChild(x[1]);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function submitReserve() {
+    if (state.busy || !state.sel) return;
+    clear($('confirmError'));
+    setBusy(true);
+    var req = {
+      action: 'reserve',
+      date: state.sel.date, time: state.sel.time,
+      s: state.qty.S || 0, m: state.qty.M || 0, l: state.qty.L || 0,
+      name: state.name, phone: state.phone,
+      lineName: state.lineName, lineUserId: state.lineUserId
+    };
+    callApi(req).then(function (res) {
+      setBusy(false);
+      if (res.ok && res.data) {
+        state.result = res.data;
+        renderDone();
+        goStep(5);
+        return;
+      }
+      if (res.error === 'SLOT_TAKEN') {
+        state.sel = null;
+        showNotice('タッチの差で埋まってしまいました。別の時間をお選びください。');
+        goStep(2);
+        return;
+      }
+      if (res.error === 'CLOSED') { handleClosed(res.message); return; }
+      if (res.error === 'INVALID') {
+        errorBox($('confirmError'), res.message || '入力内容をご確認ください。', '入力内容を直す', function () { goStep(3); });
+        window.scrollTo(0, 0);
+        return;
+      }
+      errorBox($('confirmError'), res.message || 'ご予約を受け付けられませんでした。', 'もう一度送信する', submitReserve);
+      window.scrollTo(0, 0);
+    }).catch(function () {
+      setBusy(false);
+      errorBox($('confirmError'), NET_MSG, 'もう一度送信する', submitReserve,
+        '何度も失敗する場合や、ご予約できたか分からない場合は、お手数ですが公式LINEでお問い合わせください。');
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function handleClosed(message) {
+    if (state.config) {
+      state.config.open = false;
+      if (message) state.config.closedMessage = message;
+      renderClosed();
+    }
+    goStep(1);
+  }
+
+  /* ================= 5. 完了 ================= */
+  function renderDone() {
+    var r = state.result;
+    var box = $('doneBody');
+    clear(box);
+
+    var no = el('div', 'resv-no');
+    no.appendChild(el('span', 'label', '予約番号'));
+    no.appendChild(el('span', 'num', r.reservationId));
+    no.appendChild(el('p', 'hint', '受け取りのときにお伝えください。この画面のスクリーンショットがおすすめです。'));
+    box.appendChild(no);
+
+    var pk = el('div', 'pickup');
+    pk.appendChild(el('span', 'p-label', '受け取り日時'));
+    pk.appendChild(el('span', 'p-value', (r.dateLabel || r.date) + ' ' + r.time));
+    box.appendChild(pk);
+
+    var s1 = el('div', 'sheet');
+    s1.appendChild(el('h3', null, 'ご注文の内容'));
+    (r.items || []).forEach(function (it) {
+      var row = el('div', 'row');
+      row.appendChild(el('span', 'k', it.name + ' × ' + it.qty));
+      row.appendChild(el('span', 'v', yen(it.subtotal)));
+      s1.appendChild(row);
+    });
+    var tr = el('div', 'row row--total');
+    tr.appendChild(el('span', 'k', '合計（税込）'));
+    tr.appendChild(el('span', 'v', yen(r.total)));
+    s1.appendChild(tr);
+    box.appendChild(s1);
+
+    var shop = el('div', 'shop');
+    shop.appendChild(el('span', null, SHOP.name + '（' + (SHOP.address || SHOP.area) + '）'));
+    if (SHOP.mapUrl && /^https:\/\//.test(SHOP.mapUrl)) {
+      shop.appendChild(document.createTextNode(' '));
+      var a = el('a', null, '地図を開く');
+      a.href = SHOP.mapUrl; a.target = '_blank'; a.rel = 'noopener';
+      shop.appendChild(a);
+    }
+    box.appendChild(infoList([
+      [ICON.pin, shop],
+      [ICON.chat, '受け取り時間に遅れそうなときは公式LINEでご連絡ください。'],
+      [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
+      [ICON.memo, 'ご予約の変更・キャンセルも、公式LINEでご連絡ください。']
+    ]));
+
+    var btn;
+    if (state.liffInClient && window.liff) {
+      btn = el('button', 'btn-primary btn-block', 'LINEに戻る');
+      btn.addEventListener('click', function () { try { window.liff.closeWindow(); } catch (e) { /* noop */ } });
+    } else {
+      btn = el('button', 'btn-secondary btn-block', '最初の画面に戻る');
+      btn.addEventListener('click', resetAll);
+    }
+    btn.type = 'button';
+    box.appendChild(btn);
+  }
+
+  function resetAll() {
+    Object.keys(state.qty).forEach(function (k) { state.qty[k] = 0; });
+    state.sel = null; state.result = null; state.avail = null; state.viewDate = null;
+    showNotice('');
+    Object.keys(ui).forEach(refreshCard);
+    goStep(1);
+  }
+
+  /* ================= LIFF ================= */
+  function loadScript(src, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      var t = setTimeout(function () { reject(new Error('timeout')); }, timeoutMs);
+      s.src = src; s.async = true;
+      s.onload = function () { clearTimeout(t); resolve(); };
+      s.onerror = function () { clearTimeout(t); reject(new Error('load error')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function initLiff() {
+    if (!CONFIG.LIFF_ID) return;
+    loadScript('https://static.line-scdn.net/liff/edge/2/sdk.js', 8000).then(function () {
+      return window.liff.init({ liffId: CONFIG.LIFF_ID });
+    }).then(function () {
+      state.liffInClient = !!window.liff.isInClient();
+      if (window.liff.isInClient() && window.liff.isLoggedIn()) return window.liff.getProfile();
+      return null;
+    }).then(function (p) {
+      if (p && p.userId) {
+        state.lineUserId = String(p.userId);
+        state.lineDisplayName = String(p.displayName || '');
+        state.lineName = state.lineDisplayName;
+        renderLineField();
+        if (state.step === 4) renderConfirm();
+        if (state.step === 5 && state.result) renderDone();
+      }
+    }).catch(function (e) {
+      // 失敗しても手入力で予約できる
+      if (window.console) console.warn('LIFF init failed:', e && e.message);
+    });
+  }
+
+  /* ================= イベント ================= */
+  $('barBtn').addEventListener('click', function () {
+    if (state.busy) return;
+    if (state.step === 1) { if (totals().count > 0 && !isClosed()) { showNotice(''); goStep(2); } }
+    else if (state.step === 2) { if (state.sel) { showNotice(''); goStep(3); } }
+    else if (state.step === 3) submitInfo();
+    else if (state.step === 4) submitReserve();
+  });
+  $('infoForm').addEventListener('submit', function (e) { e.preventDefault(); submitInfo(); });
+  [['inName', 'Name'], ['inPhone', 'Phone'], ['inLine', 'Line']].forEach(function (x) {
+    $(x[0]).addEventListener('input', function () { if ($(x[0]).getAttribute('aria-invalid')) setFieldError(x[1], ''); });
+  });
+  document.querySelectorAll('[data-back]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (state.busy) return;
+      if (state.step === 2) showNotice('');
+      goStep(Number(b.getAttribute('data-back')));
+    });
+  });
+
+  /* ================= 起動 ================= */
+  if (DEMO) $('demoBanner').hidden = false;
+  goStep(1);
+  loadConfig();
+  initLiff();
+})();
+</script>
+</body>
+</html>
