@@ -45,6 +45,15 @@ button{cursor:pointer}
 .site-header{padding:14px 0 0}
 .brand{display:flex;align-items:center;gap:10px}
 .brand-chick{width:56px;height:56px;flex:0 0 auto}
+.brand-logo{width:58px;height:58px;flex:0 0 auto;border-radius:16px;object-fit:cover;box-shadow:0 2px 8px rgba(74,42,24,.18);background:#FFE600}
+.check-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:0 0 16px;padding:0 14px;border:2px solid var(--brown);border-radius:14px;background:#fff;color:var(--brown);font-size:16px;font-weight:700}
+.check-link svg{width:20px;height:20px}
+.resv-card .no-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 2px}
+.resv-card .no{font-size:20px;font-weight:900;color:var(--red);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.resv-card.is-cancel{opacity:.6}
+.tag-cancel{display:inline-block;background:var(--gray-bg);color:#6B5E55;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.check-empty{background:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:15px}
+.form-card .btn-primary{margin:4px 0 16px}
 .brand-sub{display:block;font-size:13px;font-weight:700;color:var(--brown-soft);letter-spacing:.08em;line-height:1.2}
 .brand-name{display:block;font-size:31px;font-weight:900;color:var(--red);letter-spacing:.08em;line-height:1.15}
 .hero{
@@ -214,18 +223,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 <div class="wrap">
   <header class="site-header">
     <div class="brand">
-      <svg class="brand-chick" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M22 18 C20 9 28 7 30 12 C31 5 40 6 39 12 C43 8 49 12 45 18 Z" fill="#D7372B"/>
-        <circle cx="32" cy="37" r="22" fill="#fff" stroke="#4A2A18" stroke-width="2.5"/>
-        <path d="M13 40 C8 38 7 46 14 47" fill="#fff" stroke="#4A2A18" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="25" cy="34" r="2.7" fill="#4A2A18"/>
-        <circle cx="39" cy="34" r="2.7" fill="#4A2A18"/>
-        <path d="M28.5 39.5 L35.5 39.5 L32 45 Z" fill="#F29A2E" stroke="#C4701A" stroke-width="1" stroke-linejoin="round"/>
-        <circle cx="20" cy="41" r="3.2" fill="#F29A2E" opacity=".45"/>
-        <circle cx="44" cy="41" r="3.2" fill="#F29A2E" opacity=".45"/>
-        <path d="M46 54 c3-1 6 1 6 4 c-3 1-6-1-6-4z M46 54 c-1-3 1-6 4-6 c1 3-1 6-4 6z" fill="#2F7D4F"/>
-        <circle cx="45" cy="53" r="2.4" fill="#D7372B"/>
-      </svg>
+      <img class="brand-logo" src="https://adg027.github.io/karajuu-yoyaku/logo.png" alt="" width="58" height="58" onerror="this.hidden=true">
       <div>
         <span class="brand-sub">小さなから揚げ屋</span>
         <span class="brand-name">唐じゅう</span>
@@ -244,7 +242,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     </div>
   </header>
 
-  <nav aria-label="ご予約の進み具合">
+  <nav aria-label="ご予約の進み具合" id="progressNav">
     <ol class="progress" id="progress">
       <li data-step="1"><span class="dot">1</span>メニュー</li>
       <li data-step="2"><span class="dot">2</span>日時</li>
@@ -263,6 +261,8 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#F29A2E" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="#4A2A18" stroke-width="2.4" stroke-linecap="round"/></svg>
         <span id="deadlineText"></span>
       </p>
+      <div id="menuInfo"></div>
+      <button type="button" class="check-link" id="checkBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ご予約済みの方：ご予約の確認</button>
       <div id="menuError"></div>
       <div id="menuList"><div class="loading"><span class="spinner spinner--red"></span>メニューを読み込んでいます…</div></div>
     </section>
@@ -331,6 +331,28 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         <h2 class="step-title" tabindex="-1">ご予約ありがとうございます</h2>
       </div>
       <div id="doneBody"></div>
+    </section>
+
+    <!-- 6. ご予約の確認（見るだけ） -->
+    <section id="step6" data-step="6" hidden>
+      <button type="button" class="back-btn" data-back="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>メニューに戻る</button>
+      <div class="step-head"><h2 class="step-title" tabindex="-1">ご予約の確認</h2></div>
+      <div id="checkLoading" class="loading" hidden><span class="spinner spinner--red"></span>ご予約を調べています…</div>
+      <div id="checkResult"></div>
+      <form id="checkForm" class="form-card" novalidate hidden>
+        <p class="lead" id="checkLead">ご予約のときに入力した電話番号と、完了画面に出た予約番号を入力してください。</p>
+        <div class="field">
+          <label for="inCkPhone">電話番号</label>
+          <input id="inCkPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" enterkeyhint="next">
+        </div>
+        <div class="field">
+          <label for="inCkId">予約番号</label>
+          <input id="inCkId" type="text" autocomplete="off" maxlength="10" placeholder="例：XM-0001" enterkeyhint="search" autocapitalize="characters">
+        </div>
+        <div id="checkError"></div>
+        <button type="submit" class="btn-primary btn-block" id="checkSubmit">予約を確認する</button>
+      </form>
+      <div id="checkInfo"></div>
     </section>
   </main>
 
@@ -452,6 +474,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       });
       return out;
     }
+    var demoResv = [];
     function ng(error, message) { return { ok: false, error: error, message: message }; }
     function qtyOk(n) { return Number.isInteger(n) && n >= 0 && n <= 5; }
 
@@ -483,9 +506,21 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         var items = PRODUCTS.filter(function (p) { return qty[p.code] > 0; }).map(function (p) {
           return { code: p.code, name: p.name, qty: qty[p.code], subtotal: p.price * qty[p.code] };
         });
-        return { ok: true, data: { reservationId: 'XM-' + ('000' + seq).slice(-4), date: req.date, dateLabel: day.label,
+        var rec = { reservationId: 'XM-' + ('000' + seq).slice(-4), date: req.date, dateLabel: day.label,
           time: req.time, cookStart: toHHMM(t + SLOT_STEP - dur), items: items,
-          total: items.reduce(function (a, b) { return a + b.subtotal; }, 0), durationMin: dur } };
+          total: items.reduce(function (a, b) { return a + b.subtotal; }, 0), durationMin: dur };
+        demoResv.push({ rec: rec, phone: String(req.phone || '').replace(/[^0-9]/g, ''), name: req.name });
+        return { ok: true, data: rec };
+      }
+      if (req.action === 'myReservations') {
+        var rid = String(req.reservationId || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        var mm = rid.match(/^(?:XM)?(\d{1,4})$/);
+        var id = mm ? 'XM-' + ('0000' + mm[1]).slice(-4) : '';
+        var ph = String(req.phone || '').replace(/[^0-9]/g, '');
+        var hit = demoResv.filter(function (x) { return x.rec.reservationId === id && x.phone === ph; });
+        if (!hit.length) return ng('NOT_FOUND', 'ご予約が見つかりませんでした。電話番号と予約番号をご確認ください。');
+        return { ok: true, data: { via: 'phone', reservations: hit.map(function (x) {
+          return Object.assign({ name: x.name, cancelled: false }, x.rec); }) } };
       }
       return ng('INVALID', '不明な操作です。');
     }
@@ -586,6 +621,8 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     if (n === 2) enterDateStep();
     if (n === 3) fillInfoForm();
     if (n === 4) renderConfirm();
+    if (n === 6) enterCheck();
+    $('progressNav').hidden = n === 6;
     updateBar();
     window.scrollTo(0, 0);
     var h = document.querySelector('#step' + n + ' .step-title');
@@ -620,7 +657,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     btn.disabled = disabled;
     btn.classList.toggle('is-loading', state.busy);
     btn.setAttribute('aria-busy', state.busy ? 'true' : 'false');
-    $('bar').hidden = state.step === 5;
+    $('bar').hidden = state.step === 5 || state.step === 6;
   }
 
   function errorBox(container, message, retryLabel, onRetry, note) {
@@ -1016,7 +1053,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       date: state.sel.date, time: state.sel.time,
       s: state.qty.S || 0, m: state.qty.M || 0, l: state.qty.L || 0,
       name: state.name, phone: state.phone,
-      lineName: state.lineName, lineUserId: state.lineUserId
+      lineName: state.lineName, lineUserId: state.lineUserId, idToken: getIdToken()
     };
     callApi(req).then(function (res) {
       setBusy(false);
@@ -1066,7 +1103,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     var no = el('div', 'resv-no');
     no.appendChild(el('span', 'label', '予約番号'));
     no.appendChild(el('span', 'num', r.reservationId));
-    no.appendChild(el('p', 'hint', '受け取りのときにお伝えください。この画面のスクリーンショットがおすすめです。'));
+    no.appendChild(el('p', 'hint', '受け取りのときにお伝えください。ご予約の内容は、予約ページの「ご予約の確認」からいつでも見られます。'));
     box.appendChild(no);
 
     var pk = el('div', 'pickup');
@@ -1088,16 +1125,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     s1.appendChild(tr);
     box.appendChild(s1);
 
-    var shop = el('div', 'shop');
-    shop.appendChild(el('span', null, SHOP.name + '（' + (SHOP.address || SHOP.area) + '）'));
-    if (SHOP.mapUrl && /^https:\/\//.test(SHOP.mapUrl)) {
-      shop.appendChild(document.createTextNode(' '));
-      var a = el('a', null, '地図を開く');
-      a.href = SHOP.mapUrl; a.target = '_blank'; a.rel = 'noopener';
-      shop.appendChild(a);
-    }
     box.appendChild(infoList([
-      [ICON.pin, shop],
       [ICON.chat, '受け取り時間に遅れそうなときは公式LINEでご連絡ください。'],
       [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
       [ICON.memo, 'ご予約の変更・キャンセルも、公式LINEでご連絡ください。']
@@ -1151,6 +1179,8 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         renderLineField();
         if (state.step === 4) renderConfirm();
         if (state.step === 5 && state.result) renderDone();
+        if (state.step === 6) enterCheck();
+        else if (state.step === 1 && wantsCheck()) goStep(6);
       } else if (state.liffInClient) {
         renderLineField(); // LINEの中だが許可されなかった → 入力欄に一言添える
       }
@@ -1172,6 +1202,112 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   [['inName', 'Name'], ['inPhone', 'Phone'], ['inLine', 'Line']].forEach(function (x) {
     $(x[0]).addEventListener('input', function () { if ($(x[0]).getAttribute('aria-invalid')) setFieldError(x[1], ''); });
   });
+  /* ================= 6. ご予約の確認 ================= */
+  function getIdToken() {
+    try {
+      if (window.liff && state.liffInClient && window.liff.isLoggedIn()) return window.liff.getIDToken() || '';
+    } catch (e) { /* noop */ }
+    return '';
+  }
+  function wantsCheck() {
+    try {
+      var p = new URLSearchParams(location.search);
+      if (p.get('view') === 'check') return true;
+      var ls = p.get('liff.state');
+      if (ls && /view=check/.test(ls)) return true;
+    } catch (e) { /* noop */ }
+    return false;
+  }
+  var checkSeq = 0;
+  function showCheckForm(lead) {
+    $('checkLead').textContent = lead || 'ご予約のときに入力した電話番号と、完了画面に出た予約番号を入力してください。';
+    $('checkForm').hidden = false;
+  }
+  function enterCheck() {
+    var my = ++checkSeq;
+    clear($('checkResult')); clear($('checkError'));
+    $('checkForm').hidden = true;
+    clear($('checkInfo'));
+    $('checkInfo').appendChild(infoList([
+      [ICON.chat, 'ご予約の変更・キャンセルは、公式LINEでご連絡ください。'],
+      [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。']
+    ]));
+    var tok = getIdToken();
+    if (!tok) { showCheckForm(); return; }
+    $('checkLoading').hidden = false;
+    callApi({ action: 'myReservations', idToken: tok }).then(function (res) {
+      if (my !== checkSeq) return;
+      $('checkLoading').hidden = true;
+      if (res.ok && res.data) {
+        renderCheckList(res.data.reservations || [], 'line');
+        if (!(res.data.reservations || []).length) showCheckForm('別のLINEや、LINE以外から予約した場合は、電話番号と予約番号でお調べください。');
+        return;
+      }
+      showCheckForm('LINEでの確認がうまくいきませんでした。電話番号と予約番号でお調べください。');
+    }).catch(function () {
+      if (my !== checkSeq) return;
+      $('checkLoading').hidden = true;
+      errorBox($('checkResult'), NET_MSG, 'もう一度ためす', enterCheck);
+      showCheckForm();
+    });
+  }
+  function renderCheckList(list, via) {
+    var box = $('checkResult');
+    clear(box);
+    if (!list.length) {
+      box.appendChild(el('p', 'check-empty', via === 'line' ? 'このLINEでのご予約は見つかりませんでした。' : 'ご予約が見つかりませんでした。'));
+      return;
+    }
+    list.forEach(function (r) {
+      var card = el('div', 'sheet resv-card' + (r.cancelled ? ' is-cancel' : ''));
+      var top = el('div', 'no-row');
+      top.appendChild(el('span', 'no', r.reservationId));
+      if (r.cancelled) top.appendChild(el('span', 'tag-cancel', 'キャンセル済み'));
+      card.appendChild(top);
+      if (r.name) card.appendChild(el('p', 'hint', r.name + ' 様'));
+      var pk = el('div', 'pickup');
+      pk.appendChild(el('span', 'p-label', '受け取り日時'));
+      pk.appendChild(el('span', 'p-value', (r.dateLabel || r.date) + ' ' + r.time));
+      card.appendChild(pk);
+      (r.items || []).forEach(function (it) {
+        var row = el('div', 'row');
+        row.appendChild(el('span', 'k', it.name + ' × ' + it.qty));
+        row.appendChild(el('span', 'v', yen(it.subtotal)));
+        card.appendChild(row);
+      });
+      var tr = el('div', 'row row--total');
+      tr.appendChild(el('span', 'k', '合計（税込）'));
+      tr.appendChild(el('span', 'v', yen(r.total)));
+      card.appendChild(tr);
+      box.appendChild(card);
+    });
+  }
+  $('checkForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var phone = $('inCkPhone').value.trim(), rid = $('inCkId').value.trim();
+    var digits = phone.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[^0-9]/g, '');
+    clear($('checkError'));
+    if (digits.length < 10 || digits.length > 11 || !rid) {
+      errorBox($('checkError'), '電話番号（10〜11桁）と予約番号を入力してください。');
+      return;
+    }
+    var btn = $('checkSubmit');
+    btn.disabled = true; btn.textContent = '調べています…';
+    callApi({ action: 'myReservations', phone: phone, reservationId: rid }).then(function (res) {
+      btn.disabled = false; btn.textContent = '予約を確認する';
+      if (res.ok && res.data) { renderCheckList(res.data.reservations || [], 'phone'); return; }
+      errorBox($('checkError'), res.message || 'ご予約が見つかりませんでした。');
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = '予約を確認する';
+      errorBox($('checkError'), NET_MSG);
+    });
+  });
+  $('checkBtn').addEventListener('click', function () { goStep(6); });
+  $('menuInfo').appendChild(infoList([
+    [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
+    [ICON.chat, 'ご予約の変更・キャンセルは、公式LINEでご連絡ください。']
+  ]));
+
   document.querySelectorAll('[data-back]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (state.busy) return;
@@ -1182,7 +1318,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 
   /* ================= 起動 ================= */
   if (DEMO) $('demoBanner').hidden = false;
-  goStep(1);
+  goStep(wantsCheck() ? 6 : 1);
   loadConfig();
   initLiff();
 })();
