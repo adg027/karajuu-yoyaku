@@ -902,6 +902,8 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     if (linked) {
       $('lineLinkedText').textContent = 'LINE（' + (state.lineDisplayName || 'お客様') + 'さん）と連携済み';
       setFieldError('Line', '');
+    } else if (state.liffInClient) {
+      $('hintLine').textContent = 'LINEで表示されているお名前を入力してください。ページを開き直して、LINEの確認画面で「許可する」を押すと、入力しなくて済みます。';
     }
   }
 
@@ -1149,6 +1151,8 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         renderLineField();
         if (state.step === 4) renderConfirm();
         if (state.step === 5 && state.result) renderDone();
+      } else if (state.liffInClient) {
+        renderLineField(); // LINEの中だが許可されなかった → 入力欄に一言添える
       }
     }).catch(function (e) {
       // 失敗しても手入力で予約できる
