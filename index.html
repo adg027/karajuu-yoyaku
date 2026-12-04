@@ -54,6 +54,14 @@ button{cursor:pointer}
 .tag-cancel{display:inline-block;background:var(--gray-bg);color:#6B5E55;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .check-empty{background:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:15px}
 .form-card .btn-primary{margin:4px 0 16px}
+.cancel-area{margin:8px 0 14px}
+.cancel-area .btn-secondary{width:100%}
+.cancel-confirm{background:#FDECEA;border:2px solid #F0B4AD;border-radius:14px;padding:12px;font-size:15px;font-weight:700;color:#8E1F17}
+.cancel-confirm p{margin:0 0 10px}
+.cancel-btns{display:flex;gap:8px}
+.cancel-btns button{flex:1;min-height:48px}
+.cancel-note{font-size:14px;color:var(--brown-soft);margin:8px 0 14px}
+.check-ok{background:#E8F4EC;color:#1E5B37;border-radius:14px;padding:12px 14px;font-weight:700;margin:0 0 14px}
 .brand-sub{display:block;font-size:13px;font-weight:700;color:var(--brown-soft);letter-spacing:.08em;line-height:1.2}
 .brand-name{display:block;font-size:31px;font-weight:900;color:var(--red);letter-spacing:.08em;line-height:1.15}
 .hero{
@@ -519,8 +527,15 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         var ph = String(req.phone || '').replace(/[^0-9]/g, '');
         var hit = demoResv.filter(function (x) { return x.rec.reservationId === id && x.phone === ph; });
         if (!hit.length) return ng('NOT_FOUND', 'ご予約が見つかりませんでした。電話番号と予約番号をご確認ください。');
-        return { ok: true, data: { via: 'phone', reservations: hit.map(function (x) {
-          return Object.assign({ name: x.name, cancelled: false }, x.rec); }) } };
+        return { ok: true, data: { via: 'phone', canCancel: true, deadlineLabel: '12月17日（木）23:59', reservations: hit.map(function (x) {
+          return Object.assign({ name: x.name, cancelled: !!x.cancelled }, x.rec); }) } };
+      }
+      if (req.action === 'cancelMine') {
+        var ph2 = String(req.phone || '').replace(/[^0-9]/g, '');
+        var h2 = demoResv.filter(function (x) { return x.rec.reservationId === req.reservationId && x.phone === ph2; })[0];
+        if (!h2) return ng('NOT_FOUND', 'ご予約が見つかりませんでした。');
+        h2.cancelled = true;
+        return { ok: true, data: { already: false, reservation: Object.assign({ cancelled: true }, h2.rec) } };
       }
       return ng('INVALID', '不明な操作です。');
     }
@@ -1029,7 +1044,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 
     box.appendChild(infoList([
       [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
-      [ICON.chat, 'ご予約の変更・キャンセルは、公式LINEでご連絡ください。']
+      [ICON.chat, 'ご予約の取り消しは「ご予約の確認」からできます（締切まで）。変更は公式LINEでご連絡ください。']
     ]));
   }
 
@@ -1128,7 +1143,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     box.appendChild(infoList([
       [ICON.chat, '受け取り時間に遅れそうなときは公式LINEでご連絡ください。'],
       [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
-      [ICON.memo, 'ご予約の変更・キャンセルも、公式LINEでご連絡ください。']
+      [ICON.memo, 'ご予約の取り消しは「ご予約の確認」からできます（締切まで）。変更は公式LINEでご連絡ください。']
     ]));
 
     var btn;
@@ -1227,11 +1242,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     var my = ++checkSeq;
     clear($('checkResult')); clear($('checkError'));
     $('checkForm').hidden = true;
-    clear($('checkInfo'));
-    $('checkInfo').appendChild(infoList([
-      [ICON.chat, 'ご予約の変更・キャンセルは、公式LINEでご連絡ください。'],
-      [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。']
-    ]));
+    renderCheckInfo(state.config && state.config.deadlineLabel);
     var tok = getIdToken();
     if (!tok) { showCheckForm(); return; }
     $('checkLoading').hidden = false;
@@ -1239,7 +1250,8 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       if (my !== checkSeq) return;
       $('checkLoading').hidden = true;
       if (res.ok && res.data) {
-        renderCheckList(res.data.reservations || [], 'line');
+        checkAuth = { idToken: tok };
+        renderCheckList(res.data.reservations || [], 'line', res.data);
         if (!(res.data.reservations || []).length) showCheckForm('別のLINEや、LINE以外から予約した場合は、電話番号と予約番号でお調べください。');
         return;
       }
@@ -1251,9 +1263,20 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       showCheckForm();
     });
   }
-  function renderCheckList(list, via) {
+  var checkAuth = null;
+  function renderCheckInfo(deadlineLabel) {
+    clear($('checkInfo'));
+    $('checkInfo').appendChild(infoList([
+      [ICON.chat, 'ご予約の取り消しは、締切' + (deadlineLabel ? '（' + deadlineLabel + '）' : '') + 'までこの画面からできます。日時や内容の変更は、取り消してから予約し直すか、公式LINEでご連絡ください。'],
+      [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。']
+    ]));
+  }
+  function renderCheckList(list, via, meta, okMsg) {
+    meta = meta || {};
+    if (meta.deadlineLabel) renderCheckInfo(meta.deadlineLabel);
     var box = $('checkResult');
     clear(box);
+    if (okMsg) box.appendChild(el('p', 'check-ok', okMsg));
     if (!list.length) {
       box.appendChild(el('p', 'check-empty', via === 'line' ? 'このLINEでのご予約は見つかりませんでした。' : 'ご予約が見つかりませんでした。'));
       return;
@@ -1279,8 +1302,57 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       tr.appendChild(el('span', 'k', '合計（税込）'));
       tr.appendChild(el('span', 'v', yen(r.total)));
       card.appendChild(tr);
+      if (!r.cancelled) {
+        if (meta.canCancel) card.appendChild(cancelArea(r, list, via, meta));
+        else card.appendChild(el('p', 'cancel-note', '締切を過ぎたため、取り消し・変更は公式LINEでご連絡ください。'));
+      }
       box.appendChild(card);
     });
+  }
+  function cancelArea(r, list, via, meta) {
+    var area = el('div', 'cancel-area');
+    function showButton() {
+      clear(area);
+      var b = el('button', 'btn-secondary', 'この予約を取り消す');
+      b.type = 'button';
+      b.addEventListener('click', showConfirm);
+      area.appendChild(b);
+    }
+    function showConfirm() {
+      clear(area);
+      var c = el('div', 'cancel-confirm');
+      c.appendChild(el('p', null, r.reservationId + '（' + (r.dateLabel || r.date) + ' ' + r.time + '）のご予約を取り消します。よろしいですか？'));
+      var err = el('div');
+      var row = el('div', 'cancel-btns');
+      var no = el('button', 'btn-secondary', 'やめる'); no.type = 'button';
+      var yes = el('button', 'btn-primary', '取り消す'); yes.type = 'button';
+      no.addEventListener('click', showButton);
+      yes.addEventListener('click', function () {
+        if (!checkAuth) return;
+        yes.disabled = true; no.disabled = true; yes.textContent = '取り消しています…';
+        var req = { action: 'cancelMine', reservationId: r.reservationId };
+        if (checkAuth.idToken) req.idToken = getIdToken() || checkAuth.idToken; else req.phone = checkAuth.phone;
+        callApi(req).then(function (res) {
+          if (res.ok) {
+            r.cancelled = true;
+            renderCheckList(list, via, meta, r.reservationId + ' のご予約を取り消しました。');
+            window.scrollTo(0, 0);
+            return;
+          }
+          yes.disabled = false; no.disabled = false; yes.textContent = '取り消す';
+          errorBox(err, res.message || '取り消しできませんでした。');
+        }).catch(function () {
+          yes.disabled = false; no.disabled = false; yes.textContent = '取り消す';
+          errorBox(err, NET_MSG, null, null, '取り消しできたか分からない場合は、もう一度「予約を確認する」で状態をお確かめください。');
+        });
+      });
+      row.appendChild(no); row.appendChild(yes);
+      c.appendChild(row);
+      area.appendChild(c);
+      area.appendChild(err);
+    }
+    showButton();
+    return area;
   }
   $('checkForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -1295,7 +1367,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     btn.disabled = true; btn.textContent = '調べています…';
     callApi({ action: 'myReservations', phone: phone, reservationId: rid }).then(function (res) {
       btn.disabled = false; btn.textContent = '予約を確認する';
-      if (res.ok && res.data) { renderCheckList(res.data.reservations || [], 'phone'); return; }
+      if (res.ok && res.data) { checkAuth = { phone: phone }; renderCheckList(res.data.reservations || [], 'phone', res.data); return; }
       errorBox($('checkError'), res.message || 'ご予約が見つかりませんでした。');
     }).catch(function () {
       btn.disabled = false; btn.textContent = '予約を確認する';
@@ -1305,7 +1377,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   $('checkBtn').addEventListener('click', function () { goStep(6); });
   $('menuInfo').appendChild(infoList([
     [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
-    [ICON.chat, 'ご予約の変更・キャンセルは、公式LINEでご連絡ください。']
+    [ICON.chat, 'ご予約の取り消しは「ご予約の確認」からできます（締切まで）。変更は公式LINEでご連絡ください。']
   ]));
 
   document.querySelectorAll('[data-back]').forEach(function (b) {
