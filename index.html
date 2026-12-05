@@ -481,7 +481,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 
   /* ================= デモ用モック（SPECのAPIと同じ形で返す） ================= */
   var Demo = (function () {
-    var WINDOWS = [[640, 785], [940, 1085]], SLOT_STEP = 5;
+    var WINDOWS = [[630, 785], [930, 1085]], PICKUP = [[640, 785], [940, 1085]], SLOT_STEP = 5;
     var PRODUCTS = [
       { code: 'S', name: 'オードブルS（1〜2人分）', price: 2580, durationMin: 10, recommended: false,
         contents: ['骨付きチキンレッグ 2本', '唐揚げ 4個（醤油2・塩2）', 'ポテト 1人前（200g・別パック）', 'カリカリ棒 1本'] },
@@ -515,7 +515,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     }
     function computeSlots(dur, b) {
       var out = [];
-      WINDOWS.forEach(function (w) {
+      PICKUP.forEach(function (w) {
         for (var t = w[0]; t < w[1]; t += SLOT_STEP) out.push({ time: toHHMM(t), available: isFree(t, dur, b) });
       });
       return out;
