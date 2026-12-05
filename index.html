@@ -50,6 +50,7 @@ button{cursor:pointer}
 .check-link svg{width:20px;height:20px}
 .link-row{display:flex;gap:8px;margin:0 0 16px}
 .link-row .check-link{margin:0;flex:1 1 0;font-size:15px;padding:0 8px}
+.slow-note{flex-basis:100%;margin:6px 0 0;font-size:14px;color:var(--brown-soft);text-align:center}
 .order-chip{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:700;color:var(--brown)}
 .resv-card .no-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 2px}
 .resv-card .no{font-size:20px;font-weight:900;color:var(--red);letter-spacing:.04em;font-variant-numeric:tabular-nums}
@@ -771,9 +772,22 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   var NET_MSG = '通信がうまくいきませんでした。電波の良いところで、もう一度お試しください。';
 
   /* ================= 1. メニュー ================= */
+  // 読み込みが長引いたら、そのまま待てばよいことを伝える
+  function slowHint(el) {
+    setTimeout(function () {
+      var box = el && el.querySelector('.loading');
+      if (box && !box.querySelector('.slow-note')) {
+        var p = document.createElement('p'); p.className = 'slow-note';
+        p.textContent = 'ただいま混み合っています。このままお待ちください。';
+        box.appendChild(p);
+      }
+    }, 6000);
+  }
+
   function loadConfig() {
     clear($('menuError'));
     $('menuList').innerHTML = '<div class="loading"><span class="spinner spinner--red"></span>メニューを読み込んでいます…</div>';
+    slowHint($('menuList'));
     callApi({ action: 'getConfig' }).then(function (res) {
       if (!res.ok || !res.data || !Array.isArray(res.data.products)) {
         clear($('menuList'));
@@ -980,6 +994,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   function loadAvailability() {
     var area = $('availArea');
     area.innerHTML = '<div class="loading"><span class="spinner spinner--red"></span>空いている時間を確認しています…</div>';
+    slowHint(area);
     var my = ++availSeq;
     callApi({ action: 'getAvailability', s: state.qty.S || 0, m: state.qty.M || 0, l: state.qty.L || 0, opts: optsPayload() }).then(function (res) {
       if (my !== availSeq) return;
