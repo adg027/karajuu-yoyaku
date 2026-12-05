@@ -94,7 +94,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 .step-head{display:flex;align-items:center;gap:4px;margin:14px 0 4px;min-height:44px}
 .step-title{margin:0;font-size:22px;font-weight:900;line-height:1.35;outline:none}
 .lead{margin:2px 0 14px;font-size:15px;color:var(--brown-soft)}
-.back-btn{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 2px;margin:8px 0 0 -4px;background:none;border:0;border-radius:12px;font-size:16px;font-weight:700;color:var(--brown)}
+.back-btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;margin:10px 0 0;background:#fff;border:2px solid var(--brown);border-radius:999px;font-size:16px;font-weight:700;color:var(--brown);box-shadow:0 2px 0 rgba(74,42,24,.15)}
 .back-btn svg{width:20px;height:20px}
 .back-btn:disabled{opacity:.4}
 
@@ -129,7 +129,34 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 
 /* 合計バー */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px rgba(74,42,24,.14);padding:12px 16px calc(12px + var(--safe-b))}
-.bar-inner{max-width:448px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-inner{max-width:448px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar-back{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;min-height:54px;border:2px solid var(--brown);border-radius:16px;background:#fff;color:var(--brown);font-size:13px;font-weight:700;line-height:1.1;padding:0}
+.bar-back svg{width:20px;height:20px}
+.bar-back:disabled{opacity:.4}
+.opt-section{margin:6px 0 18px;background:#fff;border:2px solid var(--orange);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.opt-section h3{margin:0 0 4px;font-size:18px;font-weight:900}
+.opt-lead{margin:0 0 10px;font-size:14px;color:var(--brown-soft)}
+.opt-lock{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--gray-bg);font-size:14px;font-weight:700;color:#6B5E55}
+.opt-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+.opt-row:first-of-type{border-top:0}
+.opt-info{flex:1;min-width:0}
+.opt-name{display:block;font-size:16px;font-weight:900;line-height:1.3}
+.opt-desc{display:block;font-size:13px;color:var(--brown-soft);line-height:1.4}
+.opt-price{display:block;font-size:16px;font-weight:900;color:var(--red)}
+.opt-section.is-locked .opt-row{opacity:.45}
+.opt-row .stepper{flex:0 0 auto}
+.hour-wrap{margin:0 0 14px}
+.hour-row{display:grid;grid-template-columns:52px repeat(3,1fr);gap:8px;align-items:center;margin:0 0 8px}
+.hour-row .hr-label{font-size:14px;font-weight:900;color:var(--brown)}
+.hour-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:4px 2px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--brown);line-height:1.25}
+.hour-chip b{font-size:16px;font-weight:900}
+.hour-chip small{font-size:12px;font-weight:700;color:var(--green)}
+.hour-chip small.few{color:#C4701A}
+.hour-chip small.none{color:#9A8E86}
+.hour-chip[aria-pressed="true"]{border-color:var(--brown);background:var(--brown);color:#fff}
+.hour-chip[aria-pressed="true"] small{color:#FFE7C2}
+.hour-chip.is-full{background:var(--gray-bg)}
+.hour-hint{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--brown-soft)}
 .bar-sum{flex:1;min-width:0;line-height:1.25}
 .bar-count{display:block;font-size:13px;font-weight:700;color:var(--brown-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-total{display:block;font-size:25px;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
@@ -273,6 +300,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       <button type="button" class="check-link" id="checkBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ご予約済みの方：ご予約の確認</button>
       <div id="menuError"></div>
       <div id="menuList"><div class="loading"><span class="spinner spinner--red"></span>メニューを読み込んでいます…</div></div>
+      <div id="optArea"></div>
     </section>
 
     <!-- 2. 日時 -->
@@ -369,6 +397,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 
 <div class="bar" id="bar">
   <div class="bar-inner">
+    <button type="button" class="bar-back" id="barBack" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>戻る</button>
     <div class="bar-sum" aria-live="polite">
       <span class="bar-count" id="barCount">数をお選びください</span>
       <span class="bar-total" id="barTotal">¥0</span>
@@ -452,22 +481,31 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 
   /* ================= デモ用モック（SPECのAPIと同じ形で返す） ================= */
   var Demo = (function () {
-    var WINDOWS = [[640, 790], [940, 1090]], SLOT_STEP = 10;
+    var WINDOWS = [[640, 785], [940, 1085]], SLOT_STEP = 5;
     var PRODUCTS = [
       { code: 'S', name: 'オードブルS（1〜2人分）', price: 2580, durationMin: 10, recommended: false,
-        contents: ['骨付きチキンレッグ 2本', '唐揚げ 4個（醤油2・塩2）', 'ポテト 1', 'カリカリ棒 1'] },
-      { code: 'M', name: 'オードブルM（4人分）', price: 3980, durationMin: 20, recommended: true,
-        contents: ['骨付きチキンレッグ 4本', '唐揚げ 8個（醤油3・塩3・旨唐2）', 'ナゲット 4個', 'ポテト 1'] },
-      { code: 'L', name: 'オードブルL（6人以上）', price: 5480, durationMin: 30, recommended: false,
-        contents: ['骨付きチキンレッグ 6本', '唐揚げ 10個（醤油4・塩3・旨唐3）', 'ポテト 1'] }
+        contents: ['骨付きチキンレッグ 2本', '唐揚げ 4個（醤油2・塩2）', 'ポテト 1人前（200g・別パック）', 'カリカリ棒 1本'] },
+      { code: 'M', name: 'オードブルM（4人分）', price: 3980, durationMin: 15, recommended: true,
+        contents: ['骨付きチキンレッグ 4本', '唐揚げ 6個（醤油2・塩2・旨唐2）', 'ナゲット 4個（ハニーマスタードのタレ付き）', 'ポテト 1人前（200g・別パック）'] },
+      { code: 'L', name: 'オードブルL（6人以上）', price: 5480, durationMin: 25, recommended: false,
+        contents: ['骨付きチキンレッグ 6本', '唐揚げ 9個（醤油3・塩3・旨唐3）', 'ポテト 1人前（200g・別パック）'] }
     ];
+    var OPTIONS = [
+      { code: 'SOY', name: '醤油唐揚げ 6個', price: 800, durationMin: 5, contents: '' },
+      { code: 'SALT', name: '塩唐揚げ 6個', price: 800, durationMin: 5, contents: '' },
+      { code: 'UMA', name: '旨唐じゅう 6個', price: 850, durationMin: 5, contents: '' },
+      { code: 'BENI', name: '紅生姜唐揚げ 6個', price: 950, durationMin: 5, contents: '' },
+      { code: 'NUG', name: 'ナゲット 12個', price: 850, durationMin: 5, contents: 'ナゲット12個＋ハニーマスタードのタレ（大きめ）' },
+      { code: 'POT', name: '山盛りポテト', price: 700, durationMin: 5, contents: 'ポテト400g（いつもの2倍）' }
+    ];
+    function optN(req) { var o = req.opts || {}; return OPTIONS.reduce(function (a, x) { return a + (Number(o[x.code]) || 0); }, 0); }
     var DATES = [{ date: '2026-12-25', label: '12月25日（金）' }, { date: '2026-12-26', label: '12月26日（土）' }];
-    var busy = { '2026-12-25': [[730, 750], [960, 990]], '2026-12-26': [] };
+    var busy = { '2026-12-25': [[730, 745], [960, 985]], '2026-12-26': [] };
     var seq = 0;
     var takenOnce = DEMO_FLAG === 'taken';
     var errorOnce = DEMO_FLAG === 'error';
 
-    function durationFor(s, m, l) { return 10 * s + 20 * m + 30 * l; }
+    function durationFor(s, m, l, o) { return 10 * s + 15 * m + 25 * l + 5 * (o || 0); }
     function isFree(pick, dur, b) {
       var start = pick + SLOT_STEP - dur;
       if (!(dur > 0)) return false;
@@ -489,11 +527,11 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     function handle(req) {
       var open = DEMO_FLAG !== 'closed';
       if (req.action === 'getConfig') {
-        return { ok: true, data: { products: PRODUCTS, dates: DATES, open: open, deadlineLabel: '12月17日（木）23:59',
+        return { ok: true, data: { products: PRODUCTS, options: OPTIONS, optMax: 5, slotStep: SLOT_STEP, dates: DATES, open: open, deadlineLabel: '12月17日（木）23:59',
           closedMessage: open ? '' : 'クリスマスオードブルのご予約受付は終了しました。たくさんのご予約、ありがとうございました。' } };
       }
       if (req.action === 'getAvailability') {
-        var d = durationFor(req.s | 0, req.m | 0, req.l | 0);
+        var d = durationFor(req.s | 0, req.m | 0, req.l | 0, optN(req));
         return { ok: true, data: { durationMin: d, days: DATES.map(function (x) {
           var slots = computeSlots(d, busy[x.date]);
           return { date: x.date, label: x.label, slots: slots, availableCount: slots.filter(function (s) { return s.available; }).length };
@@ -505,7 +543,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         if (![s, m, l].every(qtyOk) || s + m + l < 1) return ng('INVALID', '個数をご確認ください。');
         var day = DATES.filter(function (x) { return x.date === req.date; })[0];
         if (!day) return ng('INVALID', '日付をご確認ください。');
-        var dur = durationFor(s, m, l), t = toMin(req.time);
+        var dur = durationFor(s, m, l, optN(req)), t = toMin(req.time);
         if (takenOnce) { takenOnce = false; busy[req.date].push([t + SLOT_STEP - dur, t + SLOT_STEP]); }
         if (!isFree(t, dur, busy[req.date])) return ng('SLOT_TAKEN', 'その時間はほかのご予約で埋まってしまいました。');
         busy[req.date].push([t + SLOT_STEP - dur, t + SLOT_STEP]);
@@ -513,6 +551,10 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         var qty = { S: s, M: m, L: l };
         var items = PRODUCTS.filter(function (p) { return qty[p.code] > 0; }).map(function (p) {
           return { code: p.code, name: p.name, qty: qty[p.code], subtotal: p.price * qty[p.code] };
+        });
+        OPTIONS.forEach(function (x) {
+          var n = Number((req.opts || {})[x.code]) || 0;
+          if (n > 0) items.push({ code: x.code, name: '追加：' + x.name, qty: n, subtotal: x.price * n, option: true });
         });
         var rec = { reservationId: 'XM-' + ('000' + seq).slice(-4), date: req.date, dateLabel: day.label,
           time: req.time, cookStart: toHHMM(t + SLOT_STEP - dur), items: items,
@@ -597,6 +639,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     qty: { S: 0, M: 0, L: 0 },
     avail: null,
     viewDate: null,
+    viewHour: null,
     sel: null,              // {date, label, time}
     name: '', phone: '', lineName: '',
     lineUserId: '', lineDisplayName: '', liffInClient: false,
@@ -607,9 +650,20 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   var availSeq = 0;
 
   function isClosed() { return !!(state.config && !state.config.open); }
+  function optList() { return (state.config && state.config.options) || []; }
+  function platterCount() {
+    if (!state.config) return 0;
+    return state.config.products.reduce(function (a, p) { return a + (state.qty[p.code] || 0); }, 0);
+  }
+  function optCount() { return optList().reduce(function (a, o) { return a + (state.qty[o.code] || 0); }, 0); }
+  function optsPayload() {
+    var o = {};
+    optList().forEach(function (x) { if (state.qty[x.code]) o[x.code] = state.qty[x.code]; });
+    return o;
+  }
   function totals() {
     var c = 0, p = 0, d = 0;
-    if (state.config) state.config.products.forEach(function (pr) {
+    if (state.config) state.config.products.concat(optList()).forEach(function (pr) {
       var q = state.qty[pr.code] || 0;
       c += q; p += q * pr.price; d += q * pr.durationMin;
     });
@@ -617,8 +671,10 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   }
   function orderText() {
     if (!state.config) return '';
-    return state.config.products.filter(function (p) { return state.qty[p.code] > 0; })
-      .map(function (p) { return shortName(p) + ' × ' + state.qty[p.code]; }).join('、');
+    var a = state.config.products.filter(function (p) { return state.qty[p.code] > 0; })
+      .map(function (p) { return shortName(p) + ' × ' + state.qty[p.code]; });
+    optList().forEach(function (o) { if (state.qty[o.code] > 0) a.push('追加：' + o.name + ' × ' + state.qty[o.code]); });
+    return a.join('、');
   }
 
   /* ================= 画面遷移 ================= */
@@ -654,13 +710,14 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     var t = totals();
     var codes = state.config ? state.config.products.filter(function (p) { return state.qty[p.code] > 0; })
       .map(function (p) { return p.code + state.qty[p.code]; }).join('・') : '';
+    if (optCount()) codes += (codes ? '・' : '') + '追加' + optCount();
     $('barCount').textContent = t.count ? ('合計 ' + t.count + '個' + (codes ? '（' + codes + '）' : '')) : '数をお選びください';
     $('barTotal').textContent = yen(t.price);
     var label = '', disabled = false;
     switch (state.step) {
       case 1:
         label = isClosed() ? '受付は終了しました' : '受け取り日時を選ぶ';
-        disabled = !state.config || isClosed() || t.count < 1;
+        disabled = !state.config || isClosed() || platterCount() < 1;
         break;
       case 2: label = 'お客様情報の入力へ'; disabled = !state.sel; break;
       case 3: label = '確認画面へ'; break;
@@ -673,6 +730,8 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     btn.classList.toggle('is-loading', state.busy);
     btn.setAttribute('aria-busy', state.busy ? 'true' : 'false');
     $('bar').hidden = state.step === 5 || state.step === 6;
+    $('barBack').hidden = !(state.step >= 2 && state.step <= 4);
+    $('barBack').disabled = state.busy;
   }
 
   function errorBox(container, message, retryLabel, onRetry, note) {
@@ -788,12 +847,69 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       ui[p.code] = { card: card, minus: minus, plus: plus, qty: q, sub: sub, price: p.price };
       refreshCard(p.code);
     });
+    renderOptions();
+  }
+
+  function renderOptions() {
+    var area = $('optArea');
+    clear(area);
+    var opts = optList();
+    if (!opts.length) return;
+    var sec = el('section', 'opt-section');
+    sec.id = 'optSection';
+    sec.appendChild(el('h3', null, '追加オプション'));
+    sec.appendChild(el('p', 'opt-lead', 'ちょっと足りないときに。オードブルと一緒にご注文いただけます。'));
+    var lock = el('p', 'opt-lock', 'オードブルを1つ以上選ぶと、追加できます。');
+    lock.id = 'optLock';
+    sec.appendChild(lock);
+    opts.forEach(function (o) {
+      if (!(o.code in state.qty)) state.qty[o.code] = 0;
+      var row = el('div', 'opt-row');
+      var info = el('div', 'opt-info');
+      info.appendChild(el('span', 'opt-name', o.name));
+      if (o.contents && o.contents !== o.name) info.appendChild(el('span', 'opt-desc', o.contents));
+      info.appendChild(el('span', 'opt-price', yen(o.price)));
+      row.appendChild(info);
+      var stp = el('div', 'stepper');
+      stp.setAttribute('role', 'group');
+      stp.setAttribute('aria-label', o.name + 'の個数');
+      var minus = el('button', 'step-btn');
+      minus.type = 'button'; minus.innerHTML = ICON.minus;
+      minus.setAttribute('aria-label', o.name + 'を1つ減らす');
+      var q = el('output', 'qty', state.qty[o.code]);
+      q.setAttribute('aria-live', 'polite');
+      var plus = el('button', 'step-btn step-btn--plus');
+      plus.type = 'button'; plus.innerHTML = ICON.plus;
+      plus.setAttribute('aria-label', o.name + 'を1つ増やす');
+      minus.addEventListener('click', function () { changeQty(o.code, -1); });
+      plus.addEventListener('click', function () { changeQty(o.code, 1); });
+      stp.appendChild(minus); stp.appendChild(q); stp.appendChild(plus);
+      row.appendChild(stp);
+      sec.appendChild(row);
+      ui[o.code] = { card: row, minus: minus, plus: plus, qty: q, sub: null, price: o.price, option: true };
+    });
+    area.appendChild(sec);
+    refreshOptions();
+  }
+
+  function refreshOptions() {
+    var sec = $('optSection'); if (!sec) return;
+    var locked = platterCount() < 1;
+    sec.classList.toggle('is-locked', locked);
+    $('optLock').hidden = !locked;
+    optList().forEach(function (o) { refreshCard(o.code); });
   }
 
   function refreshCard(code) {
     var u = ui[code]; if (!u) return;
     var n = state.qty[code];
     u.qty.textContent = String(n);
+    if (u.option) {
+      var locked = platterCount() < 1;
+      u.minus.disabled = locked || n <= 0;
+      u.plus.disabled = locked || n >= optMax();
+      return;
+    }
     u.minus.disabled = n <= 0;
     u.plus.disabled = n >= maxQty();
     u.card.classList.toggle('is-selected', n > 0);
@@ -801,12 +917,18 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   }
 
   function maxQty() { return (state.config && state.config.maxQty) || 5; }
+  function optMax() { return (state.config && state.config.optMax) || 5; }
+  function isOptionCode(code) { return optList().some(function (o) { return o.code === code; }); }
 
   function changeQty(code, d) {
-    var n = Math.max(0, Math.min(maxQty(), (state.qty[code] || 0) + d));
+    var max = isOptionCode(code) ? optMax() : maxQty();
+    var n = Math.max(0, Math.min(max, (state.qty[code] || 0) + d));
     if (n === state.qty[code]) return;
     state.qty[code] = n;
     refreshCard(code);
+    // オードブルが0になったら、オプションも0にもどす
+    if (!isOptionCode(code) && platterCount() < 1) optList().forEach(function (o) { state.qty[o.code] = 0; });
+    refreshOptions();
     updateBar();
   }
 
@@ -814,6 +936,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   function enterDateStep() {
     var c = state.config;
     var parts = c.products.map(function (p) { return p.code + ':' + p.durationMin + '分'; }).join('・');
+    if (optList().length) parts += '・追加1つ:' + optList()[0].durationMin + '分';
     $('durationNote').textContent = 'ご注文の内容によって、必要な時間が変わります（' + parts + '）。';
     $('orderMini').textContent = '今回のご注文：' + orderText();
     loadAvailability();
@@ -823,7 +946,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     var area = $('availArea');
     area.innerHTML = '<div class="loading"><span class="spinner spinner--red"></span>空いている時間を確認しています…</div>';
     var my = ++availSeq;
-    callApi({ action: 'getAvailability', s: state.qty.S || 0, m: state.qty.M || 0, l: state.qty.L || 0 }).then(function (res) {
+    callApi({ action: 'getAvailability', s: state.qty.S || 0, m: state.qty.M || 0, l: state.qty.L || 0, opts: optsPayload() }).then(function (res) {
       if (my !== availSeq) return;
       if (!res.ok || !res.data || !Array.isArray(res.data.days)) {
         if (res.error === 'CLOSED') { handleClosed(res.message); return; }
@@ -876,7 +999,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       b.setAttribute('aria-selected', d.date === state.viewDate ? 'true' : 'false');
       b.appendChild(el('span', 'tab-date', d.label));
       b.appendChild(el('span', 'tab-count' + (d.availableCount > 0 ? '' : ' is-zero'), d.availableCount > 0 ? ('空き ' + d.availableCount + '枠') : '空きなし'));
-      b.addEventListener('click', function () { state.viewDate = d.date; renderAvail(); });
+      b.addEventListener('click', function () { if (state.viewDate !== d.date) state.viewHour = null; state.viewDate = d.date; renderAvail(); });
       tabs.appendChild(b);
     });
     area.appendChild(tabs);
@@ -897,26 +1020,56 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       area.appendChild(el('p', 'empty', 'この日は空いている時間がありません。もう一方の日をご覧ください。'));
     }
 
-    var groups = [
-      { title: '午前', range: '10:40〜13:00', test: function (m) { return m < 14 * 60; } },
-      { title: '午後', range: '15:40〜18:00', test: function (m) { return m >= 14 * 60; } }
-    ];
-    groups.forEach(function (g) {
-      var slots = day.slots.filter(function (s) { return g.test(toMin(s.time)); });
-      if (!slots.length) return;
-      var wrap = el('div', 'slot-group');
-      var h = el('h3', null, g.title);
-      h.appendChild(el('span', null, g.range));
-      wrap.appendChild(h);
-      var grid = el('div', 'slot-grid');
-      slots.forEach(function (s) {
-        var b = el('button', 'slot', s.time);
+    // 「◯時台」でまとめる（13:00 は12時台、18:00 は17時台に入れる）
+    function hourOf(t) { var m = toMin(t); var h = Math.floor(m / 60); return (m % 60 === 0 && (h === 13 || h === 18)) ? h - 1 : h; }
+    var hours = [];
+    day.slots.forEach(function (sl) {
+      var h = hourOf(sl.time);
+      var g = hours.filter(function (x) { return x.h === h; })[0];
+      if (!g) { g = { h: h, slots: [], free: 0 }; hours.push(g); }
+      g.slots.push(sl);
+      if (sl.available) g.free++;
+    });
+    var valid = hours.some(function (x) { return x.h === state.viewHour && x.free > 0; });
+    if (state.sel && state.sel.date === day.date) { state.viewHour = hourOf(state.sel.time); valid = true; }
+    if (!valid) { var fh = hours.filter(function (x) { return x.free > 0; })[0] || hours[0]; state.viewHour = fh ? fh.h : null; }
+
+    var hw = el('div', 'hour-wrap');
+    hw.appendChild(el('p', 'hour-hint', '時間帯を選んでください'));
+    [['午前', function (h) { return h < 14; }], ['午後', function (h) { return h >= 14; }]].forEach(function (row) {
+      var hs = hours.filter(function (x) { return row[1](x.h); });
+      if (!hs.length) return;
+      var line = el('div', 'hour-row');
+      line.appendChild(el('span', 'hr-label', row[0]));
+      hs.forEach(function (g) {
+        var b = el('button', 'hour-chip' + (g.free ? '' : ' is-full'));
         b.type = 'button';
-        var selected = !!(state.sel && state.sel.date === day.date && state.sel.time === s.time);
+        b.setAttribute('aria-pressed', g.h === state.viewHour ? 'true' : 'false');
+        b.appendChild(el('b', null, g.h + '時台'));
+        b.appendChild(el('small', g.free === 0 ? 'none' : (g.free <= 3 ? 'few' : ''), g.free === 0 ? '満' : (g.free <= 3 ? '残りわずか' : '空きあり')));
+        b.setAttribute('aria-label', g.h + '時台 ' + (g.free === 0 ? '満' : '空き' + g.free + '枠'));
+        b.addEventListener('click', function () { state.viewHour = g.h; renderAvail(); });
+        line.appendChild(b);
+      });
+      hw.appendChild(line);
+    });
+    area.appendChild(hw);
+
+    var cur = hours.filter(function (x) { return x.h === state.viewHour; })[0];
+    if (cur) {
+      var wrap = el('div', 'slot-group');
+      var h3 = el('h3', null, cur.h + '時台');
+      h3.appendChild(el('span', null, cur.free ? ('空き ' + cur.free + '枠') : 'この時間帯は埋まっています'));
+      wrap.appendChild(h3);
+      var grid = el('div', 'slot-grid');
+      cur.slots.forEach(function (sl) {
+        var b = el('button', 'slot', sl.time);
+        b.type = 'button';
+        var selected = !!(state.sel && state.sel.date === day.date && state.sel.time === sl.time);
         b.setAttribute('aria-pressed', selected ? 'true' : 'false');
-        if (!s.available) { b.disabled = true; b.setAttribute('aria-label', s.time + ' 埋まっています'); }
+        if (!sl.available) { b.disabled = true; b.setAttribute('aria-label', sl.time + ' 埋まっています'); }
         b.addEventListener('click', function () {
-          state.sel = { date: day.date, label: day.label, time: s.time };
+          state.sel = { date: day.date, label: day.label, time: sl.time };
           renderAvail();
           updateBar();
           var sum = document.getElementById('selSummary');
@@ -926,7 +1079,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       });
       wrap.appendChild(grid);
       area.appendChild(wrap);
-    });
+    }
 
     if (state.sel) {
       var sum = el('div', 'sel-summary');
@@ -1014,10 +1167,10 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 
     var s1 = el('div', 'sheet');
     s1.appendChild(el('h3', null, 'ご注文の内容'));
-    state.config.products.forEach(function (p) {
+    state.config.products.concat(optList()).forEach(function (p) {
       var q = state.qty[p.code]; if (!q) return;
       var r = el('div', 'row');
-      r.appendChild(el('span', 'k', p.name + ' × ' + q));
+      r.appendChild(el('span', 'k', (isOptionCode(p.code) ? '追加：' : '') + p.name + ' × ' + q));
       r.appendChild(el('span', 'v', yen(p.price * q)));
       s1.appendChild(r);
     });
@@ -1066,7 +1219,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     var req = {
       action: 'reserve',
       date: state.sel.date, time: state.sel.time,
-      s: state.qty.S || 0, m: state.qty.M || 0, l: state.qty.L || 0,
+      s: state.qty.S || 0, m: state.qty.M || 0, l: state.qty.L || 0, opts: optsPayload(),
       name: state.name, phone: state.phone,
       lineName: state.lineName, lineUserId: state.lineUserId, idToken: getIdToken()
     };
@@ -1160,7 +1313,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 
   function resetAll() {
     Object.keys(state.qty).forEach(function (k) { state.qty[k] = 0; });
-    state.sel = null; state.result = null; state.avail = null; state.viewDate = null;
+    state.sel = null; state.result = null; state.avail = null; state.viewDate = null; state.viewHour = null;
     showNotice('');
     Object.keys(ui).forEach(refreshCard);
     goStep(1);
@@ -1206,6 +1359,10 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   }
 
   /* ================= イベント ================= */
+  $('barBack').addEventListener('click', function () {
+    if (state.busy) return;
+    if (state.step >= 2 && state.step <= 4) goStep(state.step - 1);
+  });
   $('barBtn').addEventListener('click', function () {
     if (state.busy) return;
     if (state.step === 1) { if (totals().count > 0 && !isClosed()) { showNotice(''); goStep(2); } }
