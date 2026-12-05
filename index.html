@@ -735,7 +735,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     var label = '', disabled = false;
     switch (state.step) {
       case 1:
-        label = isClosed() ? '受付は終了しました' : '受け取り日時を選ぶ';
+        label = isClosed() ? (/準備中/.test((state.config && state.config.closedMessage) || '') ? 'ただいま準備中です' : /一時停止/.test((state.config && state.config.closedMessage) || '') ? 'ただいま受付停止中です' : '受付は終了しました') : '受け取り日時を選ぶ';
         disabled = !state.config || isClosed() || platterCount() < 1;
         break;
       case 2: label = 'お客様情報の入力へ'; disabled = !state.sel; break;
