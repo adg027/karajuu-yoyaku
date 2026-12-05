@@ -19,7 +19,7 @@ const SHOP = { name: '唐じゅう', area: '岐阜県各務原市', address: '',
 <style>
 :root{
   --red:#D7372B; --red-dark:#A82A20; --orange:#F29A2E; --cream:#FFF7EC;
-  --brown:#4A2A18; --brown-soft:#7A5B47; --green:#2F7D4F;
+  --brown:#3A1F10; --brown-soft:#5A3A26; --green:#2F7D4F;
   --line:#EADBC8; --gray-bg:#EEE9E3; --gray-text:#A99D92;
   --radius:18px; --shadow:0 6px 18px rgba(74,42,24,.09);
   --safe-b:env(safe-area-inset-bottom, 0px);
@@ -183,7 +183,9 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 .note{display:flex;gap:10px;background:#fff;border:2px dashed #F3C68F;border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:15px}
 .note svg{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
 .note p{margin:0}
+.rule-note{background:#FFF1DC;border:2px solid var(--orange);font-weight:700;color:var(--brown)}
 .rule-note p+p{margin-top:4px}
+.rule-note strong{color:var(--red)}
 .rule-title{font-weight:900}
 .bar-cap{max-width:448px;margin:0 auto 8px;padding:6px 10px;border-radius:10px;background:#FFF4E2;color:#7A4A12;font-size:13px;font-weight:700;line-height:1.4}
 .order-mini{font-size:14px;color:var(--brown-soft);margin:4px 0 0}
@@ -239,7 +241,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 .pickup .p-label{display:block;font-size:14px;font-weight:700;color:var(--brown-soft)}
 .pickup .p-value{display:block;font-size:21px;font-weight:900;line-height:1.4}
 .info-list{list-style:none;margin:0 0 16px;padding:0}
-.info-list li{display:flex;gap:8px;margin:0 0 8px;font-size:15px;line-height:1.55}
+.info-list li{display:flex;gap:8px;margin:0 0 8px;font-size:15px;line-height:1.55;font-weight:700;color:var(--brown)}
 .info-list svg{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
 .done-head{text-align:center;margin:18px 0 14px}
 .done-head svg{width:72px;height:72px}
@@ -496,11 +498,11 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     var WINDOWS = [[630, 780], [930, 1080]], PICKUP = [[640, 785], [940, 1085]], SLOT_STEP = 5, MAX_MIN = 30;
     var PRODUCTS = [
       { code: 'S', name: 'オードブルS（1〜2人分）', price: 2580, durationMin: 15, recommended: false,
-        contents: ['骨付きチキンレッグ 2本', '唐揚げ 4個（醤油2・塩2）', 'ポテト 1人前（200g・別パック）', 'カリカリ棒 1本'] },
+        contents: ['骨付きチキンレッグ 2本', '唐揚げ 4個（醤油2・塩2）', 'ポテト', 'カリカリ棒'] },
       { code: 'M', name: 'オードブルM（4人分）', price: 3980, durationMin: 15, recommended: true,
-        contents: ['骨付きチキンレッグ 4本', '唐揚げ 6個（醤油2・塩2・旨唐2）', 'ナゲット 4個（ハニーマスタードのタレ付き）', 'ポテト 1人前（200g・別パック）'] },
+        contents: ['骨付きチキンレッグ 4本', '唐揚げ 6個（醤油2・塩2・旨唐2）', 'ナゲット 4個（ハニーマスタードのタレ付き）', 'ポテト'] },
       { code: 'L', name: 'オードブルL（6人以上）', price: 5480, durationMin: 25, recommended: false,
-        contents: ['骨付きチキンレッグ 6本', '唐揚げ 9個（醤油3・塩3・旨唐3）', 'ポテト 1人前（200g・別パック）'] }
+        contents: ['骨付きチキンレッグ 6本', '唐揚げ 9個（醤油3・塩3・旨唐3）', 'ポテト'] }
     ];
     var OPTIONS = [
       { code: 'SOY', name: '醤油唐揚げ 6個', price: 800, durationMin: 5, contents: '' },
@@ -508,7 +510,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       { code: 'UMA', name: '旨唐じゅう 6個', price: 850, durationMin: 5, contents: '' },
       { code: 'BENI', name: '紅生姜唐揚げ 6個', price: 950, durationMin: 5, contents: '' },
       { code: 'NUG', name: 'ナゲット 12個', price: 850, durationMin: 5, contents: 'ナゲット12個＋ハニーマスタードのタレ（大きめ）' },
-      { code: 'POT', name: '山盛りポテト', price: 700, durationMin: 5, contents: 'ポテト400g（いつもの2倍）' }
+      { code: 'POT', name: '山盛りポテト', price: 700, durationMin: 5, contents: 'いつもの2倍' }
     ];
     function optN(req) { var o = req.opts || {}; return OPTIONS.reduce(function (a, x) { return a + (Number(o[x.code]) || 0); }, 0); }
     var DATES = [{ date: '2026-12-25', label: '12月25日（金）' }, { date: '2026-12-26', label: '12月26日（土）' }];
@@ -1234,7 +1236,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 
     box.appendChild(infoList([
       [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
-      [ICON.chat, 'ご予約の取り消しは「ご予約の確認」からできます（締切まで）。変更は公式LINEでご連絡ください。']
+      [ICON.chat, 'ご予約の取り消しは、締切まで「ご予約の確認」からできます。締切後の取り消し・変更は公式LINEでご連絡ください。']
     ]));
   }
 
@@ -1339,7 +1341,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     box.appendChild(infoList([
       [ICON.chat, '受け取り時間に遅れそうなときは公式LINEでご連絡ください。'],
       [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
-      [ICON.memo, 'ご予約の取り消しは「ご予約の確認」からできます（締切まで）。変更は公式LINEでご連絡ください。']
+      [ICON.memo, 'ご予約の取り消しは、締切まで「ご予約の確認」からできます。締切後の取り消し・変更は公式LINEでご連絡ください。']
     ]));
 
     var btn;
@@ -1577,7 +1579,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   $('checkBtn').addEventListener('click', function () { goStep(6); });
   $('menuInfo').appendChild(infoList([
     [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
-    [ICON.chat, 'ご予約の取り消しは「ご予約の確認」からできます（締切まで）。変更は公式LINEでご連絡ください。']
+    [ICON.chat, 'ご予約の取り消しは、締切まで「ご予約の確認」からできます。締切後の取り消し・変更は公式LINEでご連絡ください。']
   ]));
 
   document.querySelectorAll('[data-back]').forEach(function (b) {
