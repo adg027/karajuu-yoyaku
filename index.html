@@ -48,6 +48,9 @@ button{cursor:pointer}
 .brand-logo{width:58px;height:58px;flex:0 0 auto;border-radius:16px;object-fit:cover;box-shadow:0 2px 8px rgba(74,42,24,.18);background:#FFE600}
 .check-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:0 0 16px;padding:0 14px;border:2px solid var(--brown);border-radius:14px;background:#fff;color:var(--brown);font-size:16px;font-weight:700}
 .check-link svg{width:20px;height:20px}
+.link-row{display:flex;gap:8px;margin:0 0 16px}
+.link-row .check-link{margin:0;flex:1 1 0;font-size:15px;padding:0 8px}
+.order-chip{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:700;color:var(--brown)}
 .resv-card .no-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 2px}
 .resv-card .no{font-size:20px;font-weight:900;color:var(--red);letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .resv-card.is-cancel{opacity:.6}
@@ -183,7 +186,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 .note{display:flex;gap:10px;background:#fff;border:2px dashed #F3C68F;border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:15px}
 .note svg{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
 .note p{margin:0}
-.rule-note{background:#FFF1DC;border:2px solid var(--orange);font-weight:700;color:var(--brown)}
+.rule-note{background:#FFF1DC;border:2px solid var(--orange);font-weight:700;color:var(--brown);align-items:center}
 .rule-note p+p{margin-top:4px}
 .rule-note strong{color:var(--red)}
 .rule-title{font-weight:900}
@@ -295,22 +298,19 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     <!-- 1. メニュー -->
     <section id="step1" data-step="1" hidden>
       <div class="step-head"><h2 class="step-title" tabindex="-1">オードブルを選んでください</h2></div>
-      <p class="lead">ご注文の数が多いほど調理に時間がかかるため、お選びいただける受け取り時間枠が少なくなります。</p>
       <div class="note rule-note">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#F29A2E" stroke-width="2.4"/><path d="M12 7v6M12 16.5v.5" fill="none" stroke="#4A2A18" stroke-width="2.6" stroke-linecap="round"/></svg>
-        <div>
-          <p class="rule-title">ご予約についてのお願い</p>
-          <p>ひとりでも多くのお客様にクリスマスオードブルをお届けできるよう、ご予約は<strong>お一人様1日1回まで</strong>とし、1回のご注文量にも上限を設けております。</p>
-          <p>上限に達すると、それ以上は「＋」ボタンが押せなくなります。ご理解とご協力をお願いいたします。</p>
-        </div>
+        <p>ご予約は<strong>お一人様1日1回</strong>。1回の量にも上限があります。</p>
       </div>
       <div id="closedBanner" class="banner-closed" role="status" hidden></div>
       <p id="deadline" class="deadline" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#F29A2E" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="#4A2A18" stroke-width="2.4" stroke-linecap="round"/></svg>
         <span id="deadlineText"></span>
       </p>
-      <div id="menuInfo"></div>
-      <button type="button" class="check-link" id="checkBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ご予約済みの方：ご予約の確認</button>
+      <div class="link-row">
+        <button type="button" class="check-link" id="checkBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ご予約の確認</button>
+        <button type="button" class="check-link" id="guideBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v6M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>ご予約のご案内</button>
+      </div>
       <div id="menuError"></div>
       <div id="menuList"><div class="loading"><span class="spinner spinner--red"></span>メニューを読み込んでいます…</div></div>
       <div id="optArea"></div>
@@ -321,14 +321,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       <button type="button" class="back-btn" data-back="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>メニューに戻る</button>
       <div class="step-head"><h2 class="step-title" tabindex="-1">受け取り日時を選んでください</h2></div>
       <div id="slotNotice" class="notice" role="alert" hidden></div>
-      <div class="note">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#F29A2E" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="#4A2A18" stroke-width="2.4" stroke-linecap="round"/></svg>
-        <div>
-          <p id="durationNote">ご注文の内容によって、必要な時間が変わります。</p>
-          <p>選んだ数によって空いている時間が変わります。</p>
-          <p class="order-mini" id="orderMini"></p>
-        </div>
-      </div>
+      <p class="order-mini order-chip" id="orderMini"></p>
       <div id="availArea"></div>
     </section>
 
@@ -383,6 +376,12 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     </section>
 
     <!-- 6. ご予約の確認（見るだけ） -->
+    <section id="step7" data-step="7" hidden>
+      <button type="button" class="back-btn" data-back="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>メニューに戻る</button>
+      <div class="step-head"><h2 class="step-title" tabindex="-1">ご予約のご案内</h2></div>
+      <div id="guideInfo"></div>
+    </section>
+
     <section id="step6" data-step="6" hidden>
       <button type="button" class="back-btn" data-back="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>メニューに戻る</button>
       <div class="step-head"><h2 class="step-title" tabindex="-1">ご予約の確認</h2></div>
@@ -505,11 +504,11 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         contents: ['骨付きチキンレッグ 6本', '唐揚げ 9個（醤油3・塩3・旨唐3）', 'ポテト'] }
     ];
     var OPTIONS = [
-      { code: 'SOY', name: '醤油唐揚げ 6個', price: 800, durationMin: 5, contents: '' },
-      { code: 'SALT', name: '塩唐揚げ 6個', price: 800, durationMin: 5, contents: '' },
+      { code: 'SOY', name: '醤油唐じゅう 6個', price: 800, durationMin: 5, contents: '' },
+      { code: 'SALT', name: '塩唐じゅう 6個', price: 800, durationMin: 5, contents: '' },
       { code: 'UMA', name: '旨唐じゅう 6個', price: 850, durationMin: 5, contents: '' },
-      { code: 'BENI', name: '紅生姜唐揚げ 6個', price: 950, durationMin: 5, contents: '' },
-      { code: 'NUG', name: 'ナゲット 12個', price: 850, durationMin: 5, contents: 'ナゲット12個＋ハニーマスタードのタレ（大きめ）' },
+      { code: 'BENI', name: '紅生姜唐じゅう 6個', price: 950, durationMin: 5, contents: '' },
+      { code: 'NUG', name: 'ナゲット 12個', price: 850, durationMin: 5, contents: 'ナゲット12個＋ハニーマスタードのタレ' },
       { code: 'POT', name: '山盛りポテト', price: 700, durationMin: 5, contents: 'いつもの2倍' }
     ];
     function optN(req) { var o = req.opts || {}; return OPTIONS.reduce(function (a, x) { return a + (Number(o[x.code]) || 0); }, 0); }
@@ -713,7 +712,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     if (n === 3) fillInfoForm();
     if (n === 4) renderConfirm();
     if (n === 6) enterCheck();
-    $('progressNav').hidden = n === 6;
+    $('progressNav').hidden = n === 6 || n === 7;
     updateBar();
     window.scrollTo(0, 0);
     var h = document.querySelector('#step' + n + ' .step-title');
@@ -749,7 +748,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     btn.disabled = disabled;
     btn.classList.toggle('is-loading', state.busy);
     btn.setAttribute('aria-busy', state.busy ? 'true' : 'false');
-    $('bar').hidden = state.step === 5 || state.step === 6;
+    $('bar').hidden = state.step === 5 || state.step === 6 || state.step === 7;
     $('barBack').hidden = !(state.step >= 2 && state.step <= 4);
     $('barBack').disabled = state.busy;
     refreshCap();
@@ -974,10 +973,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
   /* ================= 2. 日時 ================= */
   function enterDateStep() {
     var c = state.config;
-    var parts = c.products.map(function (p) { return p.code + ':' + p.durationMin + '分'; }).join('・');
-    if (optList().length) parts += '・追加1つ:' + optList()[0].durationMin + '分';
-    $('durationNote').textContent = 'ご注文の内容によって、必要な時間が変わります（' + parts + '）。';
-    $('orderMini').textContent = '今回のご注文：' + orderText();
+    $('orderMini').textContent = 'ご注文：' + orderText();
     loadAvailability();
   }
 
@@ -1279,7 +1275,7 @@ main{padding-bottom:calc(120px + var(--safe-b))}
       if (res.error === 'CLOSED') { handleClosed(res.message); return; }
       if (res.error === 'ALREADY') {
         errorBox($('confirmError'), res.message, '受け取り日を選び直す', function () { goStep(2); },
-          'ご予約の内容は、最初の画面の「ご予約済みの方：ご予約の確認」から見られます。');
+          'ご予約の内容は、最初の画面の「ご予約の確認」から見られます。');
         window.scrollTo(0, 0);
         return;
       }
@@ -1577,7 +1573,9 @@ main{padding-bottom:calc(120px + var(--safe-b))}
     });
   });
   $('checkBtn').addEventListener('click', function () { goStep(6); });
-  $('menuInfo').appendChild(infoList([
+  $('guideBtn').addEventListener('click', function () { goStep(7); });
+  $('guideInfo').appendChild(infoList([
+    [ICON.chat, 'ひとりでも多くのお客様にお届けできるよう、ご予約はお一人様1日1回まで、1回のご注文量にも上限を設けています。上限に達すると「＋」ボタンが押せなくなります。'],
     [ICON.yen, 'お支払いは受け取り時に店頭でお願いします。'],
     [ICON.chat, 'ご予約の取り消しは、締切まで「ご予約の確認」からできます。締切後の取り消し・変更は公式LINEでご連絡ください。']
   ]));
