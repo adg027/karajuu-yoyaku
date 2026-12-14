@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script>
 /* ===== 設定（ここだけ書きかえればOK） ===== */
-const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyOqFv8R2XZiUzUqfKDJC9dvTLhfdNpEfY8oIk8f06nE-na5dDLzVbw6AiPNduAs2-_/exec', LIFF_ID: '2013001638-1YeG08C3', IMAGES: { S: '', M: '', L: '' } };
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyOqFv8R2XZiUzUqfKDJC9dvTLhfdNpEfY8oIk8f06nE-na5dDLzVbw6AiPNduAs2-_/exec', LIFF_ID: '2013001638-1YeG08C3', IMAGES: { S: 'https://adg027.github.io/karajuu-yoyaku/photo-s.jpg', M: 'https://adg027.github.io/karajuu-yoyaku/photo-m.jpg', L: 'https://adg027.github.io/karajuu-yoyaku/photo-l.jpg' } };
 
 /* お店の情報（完了画面に表示。住所や地図URLが決まったら入れてください） */
 const SHOP = { name: '唐じゅう', area: '岐阜県各務原市', address: '', mapUrl: '' };
@@ -112,7 +112,8 @@ main{padding-bottom:calc(120px + var(--safe-b))}
 .card.is-selected{border-color:var(--red)}
 .ribbon{position:absolute;top:14px;left:0;z-index:2;display:flex;align-items:center;gap:4px;background:var(--red);color:#fff;font-weight:900;font-size:15px;padding:4px 16px 4px 12px;border-radius:0 999px 999px 0;box-shadow:0 3px 8px rgba(74,42,24,.25)}
 .ribbon svg{width:16px;height:16px}
-.card-photo{aspect-ratio:8/5;background:var(--cream)}
+.card-photo{position:relative;aspect-ratio:1080/1230;background:var(--cream)}
+.card-photo .ribbon{top:17%}
 .card-photo img{display:block;width:100%;height:100%;object-fit:cover}
 .card-body{padding:14px 16px 16px}
 .card-name{margin:0;font-size:19px;font-weight:900;line-height:1.4}
@@ -828,11 +829,11 @@ main{padding-bottom:calc(120px + var(--safe-b))}
         var rib = el('div', 'ribbon');
         rib.innerHTML = ICON.star;
         rib.appendChild(document.createTextNode('おすすめ'));
-        card.appendChild(rib);
       }
       var photo = el('div', 'card-photo');
+      if (rib) photo.appendChild(rib);
       var img = document.createElement('img');
-      img.width = 400; img.height = 250; img.decoding = 'async';
+      img.width = 1080; img.height = 1230; img.decoding = 'async';
       var url = CONFIG.IMAGES && CONFIG.IMAGES[p.code];
       if (url) {
         img.alt = p.name + 'の写真';
